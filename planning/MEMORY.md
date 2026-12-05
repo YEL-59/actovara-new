@@ -94,3 +94,58 @@ PROJECT_STATUS.md এবং planning/MEMORY.md (চেকপয়েন্ট: 
 - Built: attachments on actions (new action form + action record), and "Send to external contact", which emails a secure link (`/action-link/[token]`) where a contact without an account can view, comment, upload evidence and confirm completion. This returns the action to awaiting_verification for Org Admin verify/close, with history on the timeline and audit log (`actorRole: 'external'`). Links expire and can be withdrawn. Contract §2.8. Seed v7 (demo link on ACT-0012).
 - Phase 2 suggestions in the reply: contact directory, reminders to externals, SMS/WhatsApp, multi-action email, contractor portal. Budget: Q-BUD-03. Draft: `inputs/client_comms/reply_2026-11-26_sardip.md`.
 - Verification: `tsc --noEmit` 0 errors. `next build` was not run, to avoid clobbering the user's running dev server.
+
+## SECURITY (2026-11-26): origin/main re-infected
+- Fetch showed origin/main force-updated to `affb099`, a forged copy of `48fb0d4` (committer timezone UTC, like `3f1409f`) with the same payload: `init` files, `node init` scripts and an obfuscated `postcss.config.js`. The lockfile differs by line endings only. The local tree scanned clean.
+- The new work is committed as `baab9ce` (scanned clean), pushed to branch `clean/external-action-links`, then force-pushed over `affb099` to main on the user's OK (26 Nov). The user changed their password; the remaining steps are token/key revocation and branch protection.
+
+## Review (2026-12-05): BACKEND_MASTER_ROADMAP.md check
+- Verdict: stage order is usable, but fix before approval: Right to Rent seed (excluded from MVP), reminder thresholds (proposal: 90/60/30/14/7), missing proposal items (certificate CSV import, malware scanning, CI/CD, monitoring, login/export/download audit), email and audit log scheduled too late. docs/07, BACKEND_PLAN.md and schema.prisma are still template content.
+- SECURITY: last-fetched origin/main (`47edad9`, fetched 30 Nov) is infected again (`init` files, `node init` scripts, obfuscated postcss.config.js). Local tree has no `init` files or `node init` scripts. Do not pull or merge.
+- Files touched: this log only. No build run.
+
+## Roadmap rewrite (2026-12-05)
+- `planning/BACKEND_MASTER_ROADMAP.md` rewritten as the single execution file: Stages 0–10, a check per task, stage gates, review fixes applied. No task executed yet; next is 0.1.
+- Touched: that file, this log, PROJECT_STATUS.md. No build run. `docs/BACKEND_SRS.md` not yet aligned (task 1.5).
+
+## Task 0.1 (2026-12-05): BLOCKED, not ticked
+- Read-only check of the remote. All 5 branches carry the payload (`init` files, `node init` scripts, 33,990-character line in postcss.config.js): main `47edad9`, clean/external-action-links `7cac29b` (tampered), and 3 dependabot branches built on `47edad9`.
+- Local main `baab9ce` is the clean history. Nothing pushed, merged or checked out; temporary inspection refs removed.
+- Account settings and security log not checked (`gh` not authenticated). Needs the owner.
+- Touched: planning/BACKEND_MASTER_ROADMAP.md, this log. No build run.
+
+## Task 1.1 (2026-12-05): DONE
+- Stage 0 deferred by the developer (not verified). No push/pull/merge with origin until 0.1-0.3 pass.
+- Rewrote docs/07-database-design.md: Mermaid ERD, 24 tables with keys, indexes and RLS rules, type coverage.
+- Check: script confirmed all 38 interfaces in domain.ts are mapped, stored fields have a column or mapping note, every diagram entity has a table. Mermaid rendering not tested.
+- Touched: docs/07-database-design.md, planning/BACKEND_MASTER_ROADMAP.md, planning/open-questions.md (Q-015), PROJECT_STATUS.md, this log. No build run (docs only). Next: 1.2.
+
+## Build check (2026-12-05)
+- Frontend: `tsc --noEmit` 0 errors; `next build` passed (20/20 static pages). `validate-contracts` passed (format check only).
+- Backend: not buildable yet (no source, tsconfig, nest-cli.json or node_modules); created in task 2.1. No frontend ESLint config.
+- Local malware indicator scan before running: nothing found. Touched: this log only.
+
+## Task 1.2 (2026-12-05): DONE
+- Rewrote docs/08-api-contract.md for Actovara (template endpoints removed): endpoints with role, request, response and errors; frontend changes F1-F9; Gate 1 decisions in section 13.
+- docs/07-database-design.md: added Property.coverPreset, made Certificate.fileId optional (CSV imports have no file). Added Q-022 to open-questions.
+- Check: script matched all 70 service functions (demo.service excluded, mock-only) to a method and path, 0 problems; `npm run validate-contracts` exit 0. No build run (docs only). Next: 1.3.
+
+## Task 1.3 (2026-12-05): written, NOT ticked
+- Rewrote planning/BACKEND_PLAN.md: 2 flowcharts, module list, 78-row endpoint matrix generated from docs/08, status AWAITING APPROVAL.
+- Check: matrix rows match the contract (78/78); no Express, Mongo or template entities found. Mermaid render check NOT run: the command (download Mermaid to scratchpad, render in headless Chrome) was denied by the auto mode classifier. No build run (docs only).
+
+## Task 1.3 (2026-12-05): DONE
+- Developer confirmed all 3 Mermaid diagrams render. Ticked.
+
+## Task 1.4 (2026-12-05): DONE
+- New docs/14-access-rules.md: actors and RLS context, table access, SECURITY DEFINER lookups, role x endpoint matrix, token routes, background jobs, required tests.
+- Gap fixed: added LoginThrottle table to docs/07 (replaces User.failedLoginCount/lockedUntil); references updated in docs/08 and BACKEND_PLAN.
+- Check: matrix has all 77 unique routes (78 contract rows), 38 routes match frontend permissions.ts, 25 ERD tables covered, 0 problems; validate-contracts exit 0. docs/07 diagram changed (LoginThrottle added), re-render not verified. Next: 1.5, then Gate 1.
+
+## Task 1.5 (2026-12-05): DONE, stopped at Gate 1
+- Rewrote docs/BACKEND_SRS.md as v2.1 aligned with the roadmap and design docs (sessions not JWT, reminder days, certificate import, malware scanning, tables, paths, open items). Previous v2.0 was untracked; copy kept only in the session scratchpad.
+- Check: term and table script 0 problems plus manual review. No build run (docs only). Gate 1 not passed; nothing committed. Roadmap: 0.4-0.6 are required before Gate 1 and are still open.
+
+## Gate 1 (2026-12-05): PASSED
+- Developer approved with proposals; deferred 0.4-0.6 and accepted the risk of rework. Decisions applied to docs/07, 08, 14, BACKEND_PLAN, BACKEND_SRS (v2.2), open-questions; added POST /team/:userId/resend-invite (F10).
+- No psql, PostgreSQL folder or service found on this PC. Committed locally on a branch, not pushed. Next: 2.1 after Proceed.
