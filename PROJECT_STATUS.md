@@ -6,7 +6,7 @@
 > **Execution Strategy**: `FRONTEND_FIRST` *(Supports `FIGMA_TO_FULLSTACK`, `BOTH_FULLSTACK`, `BACKEND_FIRST`)*  
 > **Active Backend Stack**: `NESTJS_PRISMA_POSTGRES` *(Implemented: `EXPRESS_MONGOOSE`; Plan/Blueprint templates: `EXPRESS_PRISMA_POSTGRES`, `NESTJS_PRISMA_POSTGRES`, `FASTAPI_PYTHON`, `CUSTOM_ANY`)*  
 > **Language Preference**: `EN` *(Configurable via `npm run settings` or `settings.json`)*  
-> **Backend Execution File**: `planning/BACKEND_MASTER_ROADMAP.md` (2026-12-05) - Gate 1 passed, tasks 2.1 to 2.5 done, next 2.6, on branch stage-2-database (1.1 to 1.5 done; Stage 0 deferred by developer)  
+> **Backend Execution File**: `planning/BACKEND_MASTER_ROADMAP.md` (2026-12-05) - Gate 1 passed, tasks 2.1 to 2.5 done, 2.6 skipped and Gate 2 deferred, next 3.1 after `Proceed`, on branch stage-2-database (1.1 to 1.5 done; Stage 0 deferred by developer)  
 > **Last Checkpoint**: `2026-11-26` (Local Time) — Client revision TASK-MOD-002: external action links + attachments; frontend ready for client sign-off → backend (see planning/MEMORY.md)  
 
 ---
