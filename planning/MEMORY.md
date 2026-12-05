@@ -187,3 +187,8 @@ PROJECT_STATUS.md এবং planning/MEMORY.md (চেকপয়েন্ট: 
 - modules/auth: login/logout/me, Argon2id, HttpOnly Secure SameSite=Lax cookie, hashed session token, 12h idle or 30 day remember, global SessionGuard (deny by default, @Public). Migration 20261205120000_auth_sessions: sessions.remember, auth_user_by_email and session_by_hash, owner read policies.
 - Not yet: lockout, rate limits, CSRF, CORS/headers (3.4); role guards (3.5); auth audit records (3.7).
 - Check: success, wrong password, inactive user, suspended organisation, expired session covered; 38 unit and 237 e2e tests passed; build, lint, no drift; live login/me/logout with the seeded Org Admin. Uncommitted. Next: 3.3.
+
+## Task 3.3 (2026-12-05): DONE (email in test mode)
+- Forgot/reset password, check token, accept invite; hashed single-use tokens (reset 60 min, invite 7 days), new request cancels earlier ones, reset signs out all sessions. AccountService.invite() ready for 3.6/7.6. common/background.ts answers forgot-password before lookup. Migration 20261205130000_auth_tokens (invite_by_hash, reset_by_hash).
+- Check: reused and expired tokens fail; unknown and known emails get identical responses; 38 unit and 253 e2e tests passed; build, lint, no drift; live server confirmed. Uncommitted. Next: 3.4.
+- Developer asked (2026-12-05) about doing 3.1 locally: offered SMTP transport, local test mail server in tests, dev preview folder; 3.1 stays blocked until a real provider and domain (SPF/DKIM/DMARC).
