@@ -23,6 +23,8 @@ The API connects as `actovara_app` (owns no tables, no `BYPASSRLS`). Migrations 
 | Background job | internal | `tenant`, or `platform` for rows with no organisation | one organisation per transaction | `system` |
 | Anonymous | none | not set | not set | `system` for failed logins |
 
+The roles are created by `backend/prisma/roles.sql`; the policies are in the `row_level_security` migration. Application code sets the context with `runInContext` (`backend/src/database/db-context.ts`). `FORCE` also applies to the owner, so seed scripts must set a context too. The lookup functions in section 4 are added with the features that use them (Stage 3 onward).
+
 ## 3. Table access by context
 
 `S` select, `I` insert, `U` update, `D` delete, `-` nothing. Tenant access is always limited to the current organisation.

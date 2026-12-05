@@ -120,7 +120,7 @@ Files live in private storage under `storageKey`. Only `clean` files can be down
 | Table | Columns | Keys and indexes | RLS |
 |---|---|---|---|
 | **Report** | id, orgId, propertyId, reference, generatedById, generatedByName, generatedAt, fileId, snapshot jsonb, snapshotData jsonb, disclaimerVersion | PK id; UQ (orgId, reference); FK propertyId, fileId; IX (orgId, propertyId, generatedAt) | T + A |
-| **ShareLink** | id, orgId, propertyId, tokenHash, tokenHint, passwordHash?, expiresAt, createdById, createdByName, createdAt, revokedAt?, revokedById?, revokedByName?, accessCount, lastAccessedAt? | PK id; FK propertyId; UQ tokenHash; IX (orgId, propertyId) | T |
+| **ShareLink** | id, orgId, propertyId, tokenHash, tokenHint, passwordHash?, expiresAt, createdById, createdByName, createdAt, revokedAt?, revokedById?, revokedByName?, accessCount, lastAccessedAt? | PK id; FK propertyId; UQ tokenHash; UQ (orgId, id); IX (orgId, propertyId) | T |
 | **ShareAccess** | id, orgId, shareLinkId, accessedAt, ip, userAgent, outcome (`granted`, `bad_password`, `expired`, `revoked`) | PK id; FK shareLinkId; IX (shareLinkId, accessedAt) | T + A |
 
 ### 4.6 Notifications, imports, audit

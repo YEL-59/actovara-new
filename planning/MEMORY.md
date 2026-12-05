@@ -149,3 +149,29 @@ PROJECT_STATUS.md এবং planning/MEMORY.md (চেকপয়েন্ট: 
 ## Gate 1 (2026-12-05): PASSED
 - Developer approved with proposals; deferred 0.4-0.6 and accepted the risk of rework. Decisions applied to docs/07, 08, 14, BACKEND_PLAN, BACKEND_SRS (v2.2), open-questions; added POST /team/:userId/resend-invite (F10).
 - No psql, PostgreSQL folder or service found on this PC. Committed locally on a branch, not pushed. Next: 2.1 after Proceed.
+
+## Task 2.1 (2026-12-05): built, NOT ticked
+- backend/: NestJS 11, Prisma 7.10 (pg adapter), TypeScript 5.9; config validation, .env.example, envelope, error filter, validation pipe, request ID, pino logs with token masking, GET /api/health. Template schema and token-login packages removed. Packages installed with --ignore-scripts.
+- Check: build and lint exit 0; 10 unit and 4 e2e tests pass; built server returns 503 with the database unreachable and masks a share token in logs. Real 200 not tested: PostgreSQL installer still open.
+- npm audit: 3 high in the production tree (prisma -> @prisma/config -> effect; forced fix would downgrade Prisma, not applied), 22 total with dev. Revisit before 2.6.
+
+## Task 2.1 (2026-12-05): DONE
+- PostgreSQL 17.12 installed at C:\Program Files\PostgreSQL (service postgresql-x64-17), listening on localhost only; database actovara_dev; backend/.env created (git-ignored).
+- Check: build, lint, 10 unit and 4 e2e tests passed; built server GET /api/health returned 200 with database up. Not committed (waits for Gate 2). Next: 2.2.
+
+## Task 2.2 (2026-12-05): DONE
+- backend/prisma/schema.prisma (25 models, 22 enums) and migration 20261205073340_init, with hand-written partial/expression indexes, CHECK constraints and 7 integrity triggers. RLS (2.3) and append-only protection (2.4) not yet added. docs/07: ShareLink UQ (orgId, id). .gitattributes keeps migration SQL as LF.
+- Check: prisma validate passed; prisma migrate reset --force (developer gave explicit consent) rebuilt actovara_dev cleanly: 25 tables, 0 rows, no drift; 12 of 12 rule tests rejected bad data; build, lint, 10 unit and 4 e2e tests passed.
+- npm cache cleared at developer request (C: 3.47 -> 8.42 GB). Prisma blocks reset by an AI agent without fresh explicit consent. Next: 2.3.
+
+## Task 2.3 (2026-12-05): DONE
+- Roles actovara_owner (tables, migrations; MIGRATION_DATABASE_URL) and actovara_app (DATABASE_URL, no BYPASSRLS, owns nothing) via backend/prisma/roles.sql; generated passwords only in backend/.env. Migration 20261205090000_row_level_security: RLS forced on 25 tables, 67 policies, minimal grants. Helper src/database/db-context.ts (runInContext). Added dev deps pg, @types/pg.
+- Check: 174 e2e tests passed (isolation per table, no-context, platform limits), same on a fresh temporary database (created, tested, dropped); build, lint, 10 unit tests, health 200 as actovara_app, no drift. Next: 2.4.
+
+## Task 2.4 (2026-12-05): DONE
+- Migration 20261205100000_audit_append_only: statement triggers reject UPDATE/DELETE/TRUNCATE on audit_logs, action_updates, reports, share_accesses, legislation_refs (also for the owner); database sets audit created_at. New modules/audit (AuditService.record in the same transaction, secret redaction, request info); trust proxy limited to loopback.
+- Check: UPDATE/DELETE on audit_logs fail for actovara_app; 12 unit and 209 e2e tests passed (also on a fresh temporary database), build, lint, no drift, health 200. Note for 10.7: any retention purge needs the owner to disable the trigger deliberately. Next: 2.5.
+
+## Task 2.5 (2026-12-05): DONE
+- src/database/seed/* (12 global document types always; demo org, 4 users, org types INS/TDP, 8 properties, 83 requirements only with NODE_ENV=development|test and a local database), src/common/password.ts (Argon2id, @node-rs/argon2). npm run db:seed. Demo password only from SEED_DEMO_PASSWORD (generated into backend/.env). Certificates and actions are not seeded.
+- Check: npx prisma db seed twice, second run changed nothing; production-mode seed on a temporary database created 12 types and 0 users; weak password refused; build, lint, 27 unit and 209 e2e tests passed. Next: 2.6 (needs a GitHub push; blocked by Stage 0).

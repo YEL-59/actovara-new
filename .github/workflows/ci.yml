@@ -1,36 +1,125 @@
-name: EasyTemplate CI
+name: CI
 
+# Standard Gate (planning/BACKEND_MASTER_ROADMAP.md) and dependency audit on every push.
 on:
   push:
-    branches: [main, master]
   pull_request:
-    branches: [main, master]
+
+permissions:
+  contents: read
 
 jobs:
-  build-test-validate:
-    runs-on: ubuntu-latest
+  gate:
+    name: Standard Gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          # Throwaway database that exists only for this run.
+          POSTGRES_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+          POSTGRES_DB: actovara_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d actovara_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+
+    env:
+      NODE_ENV: test
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 20
-        uses: actions/setup-node@v4
+      # Actions are pinned to a commit, so a moved tag cannot change what runs.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
-          node-version: '20'
-          cache: 'npm'
+          persist-credentials: false
 
-      - name: Install dependencies (Root, Backend, Frontend)
-        run: npm run install:all
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
 
-      - name: Lint Backend & Frontend
-        run: npm run lint
+      - name: Install backend (no package install scripts)
+        run: npm ci --ignore-scripts --no-fund --prefix backend
 
-      - name: Run Backend API & Security Smoke Tests
+      - name: Install frontend (no package install scripts)
+        # NODE_ENV is cleared so that development dependencies are installed.
+        run: npm ci --ignore-scripts --no-fund --include=dev --prefix frontend
+
+      - name: Create database users
+        working-directory: backend
+        env:
+          PGPASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          owner="$(openssl rand -hex 24)"
+          app="$(openssl rand -hex 24)"
+          echo "::add-mask::$owner"
+          echo "::add-mask::$app"
+          printf "\\\\set owner_password '%s'\n\\\\set app_password '%s'\n\\\\i prisma/roles.sql\n" "$owner" "$app" \
+            | psql -h localhost -U postgres -d actovara_ci -q -v ON_ERROR_STOP=1 -o /dev/null
+          echo "DATABASE_URL=postgresql://actovara_app:$app@localhost:5432/actovara_ci" >> "$GITHUB_ENV"
+          echo "MIGRATION_DATABASE_URL=postgresql://actovara_owner:$owner@localhost:5432/actovara_ci" >> "$GITHUB_ENV"
+
+      - name: Validate schema and apply migrations
+        working-directory: backend
+        run: |
+          npx prisma validate
+          npx prisma migrate deploy
+
+      - name: Build backend
+        run: npm run build --prefix backend
+
+      - name: Database matches the schema
+        working-directory: backend
+        run: npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+
+      - name: Lint backend
+        run: npm run lint --prefix backend
+
+      - name: Unit tests
         run: npm test --prefix backend
 
-      - name: Run Full-Stack Project & Contract Validation
+      - name: End-to-end tests
+        run: npm run test:e2e --prefix backend
+
+      - name: Seed twice
+        working-directory: backend
         run: |
-          chmod +x scripts/validate-contracts.sh scripts/validate-project.sh
-          ./scripts/validate-contracts.sh
-          ./scripts/validate-project.sh
+          npx prisma db seed
+          npx prisma db seed
+
+      - name: Build frontend
+        env:
+          NODE_ENV: production
+        run: npm run build --prefix frontend
+
+      - name: Validate API contract
+        shell: pwsh
+        run: ./scripts/validate-contracts.ps1
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '22'
+
+      - name: Backend (fails on critical)
+        run: npm audit --prefix backend --audit-level=critical
+
+      - name: Frontend (report only)
+        # TODO before task 9.2: Next.js 14 has critical advisories and needs a major upgrade.
+        # Remove continue-on-error once that is done.
+        continue-on-error: true
+        run: npm audit --prefix frontend --audit-level=critical

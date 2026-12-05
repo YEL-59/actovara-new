@@ -35,3 +35,6 @@ inputs/client_docs/*.docx
 inputs/client_docs/*.doc
 inputs/client_docs/requirements.md
 inputs/client_docs/.telegram-state.json
+
+# Generated Prisma client
+backend/src/generated/
