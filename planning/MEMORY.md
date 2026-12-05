@@ -197,3 +197,11 @@ PROJECT_STATUS.md এবং planning/MEMORY.md (চেকপয়েন্ট: 
 - Lockout (10 failures, 15 min, any email; migration 20261205140000_login_throttle), rate limits on /api/auth (10/min sensitive, 120 other, in memory, single process), CSRF token + Origin check (GET /auth/csrf), security headers, CORS limited to APP_URL.
 - Check: lockout, rate limit and CSRF rejection tests pass, headers present; 38 unit and 282 e2e tests; build, lint, no drift; confirmed on a live server. Uncommitted. Next: 3.5.
 - Clients without a browser must send an Origin header on public writes. Frontend still uses mocks (connect in Stage 8).
+
+## Task 3.5 (2026-12-05): DONE
+- modules/auth/roles.ts (@Roles, role sets, @Tenant from the session only) and RolesGuard; a non-public route without roles is refused.
+- Check: role x endpoint tests (probe routes), every real route matched against docs/14 section 5, forged organisation ids ignored or rejected; 38 unit and 321 e2e tests; build, lint, no drift. Uncommitted. Next: 3.6.
+
+## Task 3.6 (2026-12-05): DONE
+- modules/team (list, assignees, invite, resend, role/status change; seat limit under an org row lock; last-admin rule; deactivation revokes sessions and links) and modules/organisations (profile, timezone, due-soon days, reminder days and recipients). Contract note: reactivating a never-joined user returns to invited with a new link.
+- Check: invite over seat limit fails, deactivated user loses access at once, manager gets 403; 38 unit and 359 e2e tests; build, lint, no drift, validate-contracts. 3.5 and 3.6 uncommitted. Next: 3.7. Notification preferences and log remain for 7.5.

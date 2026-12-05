@@ -8,6 +8,7 @@ import { clearSessionCookie, setSessionCookie } from './cookies';
 import { LoginDto } from './login.dto';
 import { Public } from './public.decorator';
 import { Sensitive } from './rate-limit';
+import { ANY_USER, Roles } from './roles';
 import { REMEMBER_MS, SessionService } from './session.service';
 import { AuthPayload } from './views';
 
@@ -30,6 +31,7 @@ export class AuthController {
     return new ApiResult(payload, 'Signed in');
   }
 
+  @Roles(...ANY_USER)
   @Post('logout')
   @HttpCode(200)
   async logout(@CurrentAuth() auth: AuthContext, @Res({ passthrough: true }) res: Response): Promise<ApiResult<null>> {
@@ -38,11 +40,13 @@ export class AuthController {
     return new ApiResult(null, 'Signed out');
   }
 
+  @Roles(...ANY_USER)
   @Get('csrf')
   csrf(@CurrentAuth() auth: AuthContext): { csrfToken: string } {
     return { csrfToken: auth.csrfSecret };
   }
 
+  @Roles(...ANY_USER)
   @Get('me')
   @Header('Cache-Control', 'no-store')
   me(@CurrentAuth() auth: AuthContext): Promise<AuthPayload> {
