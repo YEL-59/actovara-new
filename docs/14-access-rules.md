@@ -84,6 +84,8 @@ These `SECURITY DEFINER` functions are the only way across organisations. Each h
 | `org_type_code_exists` | code (platform scope only) | yes or no | creating a global type |
 | `job_active_organisations` | none | org ids, timezones | background jobs |
 
+`FORCE ROW LEVEL SECURITY` also binds the table owner, which runs these functions, so the owner has a read-only policy on exactly the tables they read. The application never connects as the owner.
+
 ## 5. Role and endpoint matrix
 
 `Yes` allowed, `-` refused (403 for a signed-in user). Numbers refer to the conditions below the table. **No session** shows who may call without signing in.

@@ -9,6 +9,8 @@ import { createValidationPipe } from './common/validation.pipe';
 import { Env, validateEnv } from './config/env';
 import { DatabaseModule } from './database/database.module';
 import { AuditModule } from './modules/audit/audit.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { EmailModule } from './modules/email/email.module';
 import { HealthModule } from './modules/health/health.module';
 
 @Module({
@@ -20,6 +22,8 @@ import { HealthModule } from './modules/health/health.module';
     }),
     DatabaseModule,
     AuditModule,
+    EmailModule,
+    AuthModule,
     HealthModule,
   ],
   providers: [

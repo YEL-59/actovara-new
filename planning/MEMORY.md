@@ -179,3 +179,11 @@ PROJECT_STATUS.md এবং planning/MEMORY.md (চেকপয়েন্ট: 
 ## Task 2.6 (2026-12-05): SKIPPED, not ticked; Gate 2 deferred
 - .github/workflows/ci.yml replaces the old template workflow (Standard Gate with Postgres 17, actions pinned to commits, npm audit: backend blocks on critical, frontend report-only). Never run: the local simulation was stopped and cleaned up when the developer skipped 2.6. Frontend build and validate-contracts from the Standard Gate not run on the Stage 2 commit.
 - Open: frontend Next.js 14.2.23 has critical npm advisories (needs a major upgrade, developer decision) before 9.2/launch. Stage 2 committed locally on stage-2-database (a19d233 plus records commit), not pushed. Next: 3.1 after Proceed; its check needs an email provider (Q-EMAIL-01).
+
+## Task 3.1 (2026-12-05): built in test mode, BLOCKED, not ticked
+- modules/email: 6 templates (text + HTML), EmailService.queue/deliver with NotificationLog, 3 attempts, permanent errors not retried; test transport outside production, production fails as unconfigured. APP_URL env. Retries are in-process (durable worker with 7.4).
+- Check not met: no provider or domain (Q-EMAIL-01), so no real email, SPF/DKIM/DMARC.
+## Task 3.2 (2026-12-05): DONE
+- modules/auth: login/logout/me, Argon2id, HttpOnly Secure SameSite=Lax cookie, hashed session token, 12h idle or 30 day remember, global SessionGuard (deny by default, @Public). Migration 20261205120000_auth_sessions: sessions.remember, auth_user_by_email and session_by_hash, owner read policies.
+- Not yet: lockout, rate limits, CSRF, CORS/headers (3.4); role guards (3.5); auth audit records (3.7).
+- Check: success, wrong password, inactive user, suspended organisation, expired session covered; 38 unit and 237 e2e tests passed; build, lint, no drift; live login/me/logout with the seeded Org Admin. Uncommitted. Next: 3.3.

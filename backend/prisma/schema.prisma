@@ -290,6 +290,7 @@ model Session {
   csrfSecret String    @map("csrf_secret")
   ip         String
   userAgent  String    @map("user_agent")
+  remember   Boolean   @default(false)
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   lastSeenAt DateTime  @map("last_seen_at") @db.Timestamptz(3)
   expiresAt  DateTime  @map("expires_at") @db.Timestamptz(3)

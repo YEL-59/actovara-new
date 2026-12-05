@@ -79,7 +79,7 @@ Platform admins have **no** policy on property, certificate, action, report or s
 |---|---|---|---|
 | **Organisation** | id, name, legalName?, email, phone?, addressLine1, addressLine2?, city, postcode, reminderThresholds int[], dueSoonDays, reminderRecipients text[], timezone, seatLimit, status (`active`, `suspended`), createdAt, updatedAt | PK id; IX status | P (own row: `id = app.current_org_id`) |
 | **User** | id, orgId?, name, email, role (`platform_admin`, `org_admin`, `manager`), status (`invited`, `active`, `deactivated`), jobTitle?, passwordHash?, notificationPrefs jsonb, lastLoginAt?, createdAt, updatedAt | PK id; UQ lower(email); UQ (orgId, id); IX (orgId, status); check: `orgId` is null only for platform_admin | P |
-| **Session** | id, userId, orgId?, tokenHash, csrfSecret, ip, userAgent, createdAt, lastSeenAt, expiresAt, revokedAt? | PK id; FK userId; UQ tokenHash; IX userId, expiresAt | C |
+| **Session** | id, userId, orgId?, tokenHash, csrfSecret, ip, userAgent, remember, createdAt, lastSeenAt, expiresAt, revokedAt? | PK id; FK userId; UQ tokenHash; IX userId, expiresAt | C |
 | **InviteToken** | id, userId, orgId?, tokenHash, expiresAt, usedAt?, createdAt | PK id; FK userId; UQ tokenHash | C |
 | **PasswordResetToken** | id, userId, orgId?, tokenHash, expiresAt, usedAt?, createdAt | PK id; FK userId; UQ tokenHash | C |
 | **LoginThrottle** | emailHash, failedCount, lockedUntil?, updatedAt | PK emailHash. Counts failures for any email, known or not | no tenant access; login functions only |

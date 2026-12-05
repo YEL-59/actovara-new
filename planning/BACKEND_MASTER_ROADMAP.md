@@ -3,7 +3,7 @@
 > **This is the only file used to execute and track the work.** Work top to bottom, one task at a time.
 > **Stack:** NestJS (Node.js 22+ LTS, TypeScript) · Prisma · PostgreSQL 15+ with Row-Level Security · Nginx
 > **Server:** ZenVM 3 (`206.162.244.42`, Ubuntu 24.04.5 LTS) · `actovara.com`, `app.`, `api.`, `staging.`
-> **Current position:** Stage 3, task 3.1 (waiting for `Proceed`) · **Progress:** Stage 1 complete, Gate 1 passed · Stage 0 and 0.4 to 0.6 deferred
+> **Current position:** Stage 3, task 3.3 (3.1 blocked) · **Progress:** Stage 1 complete, Gate 1 passed · Stage 0 and 0.4 to 0.6 deferred
 
 ---
 
@@ -47,7 +47,7 @@ Read planning/BACKEND_MASTER_ROADMAP.md and planning/MEMORY.md. Execute the firs
 | 0     | Safety and decisions                              | 0%        | `DEFERRED` (not passed) |                                                                 |
 | 1     | Design: ERD, API contract, approval               | 0 → 10%   | `PASSED`                | 2026-12-05: developer approved with proposals; 0.4–0.6 deferred |
 | 2     | Database, RLS, audit foundation, seed, CI         | 10 → 25%  | `DEFERRED` (not passed) | Gate 2 deferred by the developer on 2026-12-05; 2.6 open |
-| 3     | Auth, roles, tenant isolation, team, email        | 25 → 40%  | `LOCKED`                |                                                                 |
+| 3     | Auth, roles, tenant isolation, team, email        | 25 → 40%  | `IN PROGRESS` |                                                                 |
 | 4     | Files, properties, catalogue, certificates, RAG   | 40 → 55%  | `LOCKED`                |                                                                 |
 | 5     | Actions, evidence, external links                 | 55 → 70%  | `LOCKED`                |                                                                 |
 | 6     | Dashboard, PDF reports, share links, audit viewer | 70 → 80%  | `LOCKED`                |                                                                 |
@@ -125,7 +125,8 @@ Read planning/BACKEND_MASTER_ROADMAP.md and planning/MEMORY.md. Execute the firs
 
 - [ ] **3.1** Email service with templates, plain-text versions, delivery log, retries and a test mode.
       _Check:_ a real test email arrives; SPF, DKIM and DMARC pass; failures are logged.
-- [ ] **3.2** Login, logout, me; Argon2id or bcrypt (cost ≥ 12); HTTP-only Secure cookie sessions.
+      `BLOCKED: built with a test mode (2026-12-05); needs an email provider and sender domain (Q-EMAIL-01) for the real send and SPF/DKIM/DMARC`
+- [x] **3.2** Login, logout, me; Argon2id or bcrypt (cost ≥ 12); HTTP-only Secure cookie sessions.
       _Check:_ tests for success, wrong password, inactive user, suspended organisation, expired session.
 - [ ] **3.3** Forgot/reset password and accept invite with hashed, single-use, expiring tokens (reset: 60 minutes).
       _Check:_ reused and expired tokens fail; unknown emails get the same response as known ones.
