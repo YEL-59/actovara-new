@@ -12,6 +12,8 @@ import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { EmailModule } from './modules/email/email.module';
 import { HealthModule } from './modules/health/health.module';
+import { OrganisationsModule } from './modules/organisations/organisations.module';
+import { TeamModule } from './modules/team/team.module';
 
 @Module({
   imports: [
@@ -25,6 +27,8 @@ import { HealthModule } from './modules/health/health.module';
     EmailModule,
     AuthModule,
     HealthModule,
+    OrganisationsModule,
+    TeamModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: ErrorFilter },

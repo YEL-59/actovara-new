@@ -7,6 +7,7 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { CsrfGuard } from './csrf.guard';
 import { RateLimiter, RateLimitGuard } from './rate-limit';
+import { RolesGuard } from './roles.guard';
 import { SessionGuard } from './session.guard';
 import { SessionService } from './session.service';
 
@@ -18,11 +19,12 @@ import { SessionService } from './session.service';
     AccountService,
     BackgroundTasks,
     RateLimiter,
-    // Order matters: limit first, then identify the session, then check the write is genuine.
+    // Order matters: limit, identify the session, check the write is genuine, then check the role.
     { provide: APP_GUARD, useClass: RateLimitGuard },
     { provide: APP_GUARD, useClass: SessionGuard },
     { provide: APP_GUARD, useClass: CsrfGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
   ],
-  exports: [SessionService, AccountService],
+  exports: [SessionService, AccountService, BackgroundTasks],
 })
 export class AuthModule {}

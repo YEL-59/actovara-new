@@ -75,6 +75,8 @@
 | `authService.resetPassword` | `POST /auth/reset-password` | Token | `{ token, password }` | `null`; revokes all of the user's sessions | 400 password policy; 404 unknown token; 410 expired or used |
 | `authService.acceptInvite` | `POST /auth/accept-invite` | Token | `{ token, name, password }` | `{ user }`; activates the account and sets the session cookie | 400 password policy; 403 organisation suspended; 404 unknown token; 410 expired or used |
 
+**Team:** a seat is taken by every user who is not deactivated. Reactivating someone who never set a password returns them to `invited` and sends a new link.
+
 **Rules (working defaults, Q-021):** password of at least 12 characters with a letter and a number, not common, not containing the email name. Lock for 15 minutes after 10 failures, counted for any email. Reset links last 60 minutes, invites 7 days. All tokens are single use and stored hashed.
 **Sessions:** without `remember`, a browser-session cookie that ends after 12 idle hours; with it, 30 days.
 
