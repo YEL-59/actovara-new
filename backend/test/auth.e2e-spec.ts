@@ -10,11 +10,13 @@ import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
 import { hashPassword } from '../src/common/password';
 import { PrismaService } from '../src/database/prisma.service';
+import { RateLimiter } from '../src/modules/auth/rate-limit';
 import { hashToken } from '../src/modules/auth/session.service';
 import { openSandbox } from './support/sandbox';
 
 const PASSWORD = 'correct-horse-battery-42';
 const HOUR = 3_600_000;
+const ORIGIN = new URL(process.env.APP_URL ?? 'http://localhost:3000').origin;
 
 describe('authentication', () => {
   let box: Awaited<ReturnType<typeof openSandbox>>;
@@ -45,7 +47,10 @@ describe('authentication', () => {
       ids[who] = user.id;
     }
     await box.use({ scope: 'platform' });
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).overrideProvider(PrismaService).useValue(box.prisma).compile();
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).overrideProvider(PrismaService).useValue(box.prisma)
+      // Rate limits have their own tests (protection.e2e-spec.ts).
+      .overrideProvider(RateLimiter).useValue({ hit: () => null })
+      .compile();
     app = moduleRef.createNestApplication<NestExpressApplication>();
     configureApp(app);
     await app.init();
@@ -57,7 +62,7 @@ describe('authentication', () => {
   });
 
   const login = (who: string, password = PASSWORD, extra: object = {}) =>
-    request(app.getHttpServer()).post('/api/auth/login').send({ email: mail(who), password, ...extra });
+    request(app.getHttpServer()).post('/api/auth/login').set('Origin', ORIGIN).send({ email: mail(who), password, ...extra });
   const cookieOf = (res: request.Response) => String(res.headers['set-cookie']?.[0] ?? '');
   const sessionCookie = (res: request.Response) => cookieOf(res).split(';')[0];
   const me = (cookie: string) => request(app.getHttpServer()).get('/api/auth/me').set('Cookie', cookie);
@@ -83,7 +88,7 @@ describe('authentication', () => {
     });
 
     it('ignores letter case in the email and stores only a hash of the token', async () => {
-      const res = await request(app.getHttpServer()).post('/api/auth/login').send({ email: mail('admin').toUpperCase(), password: PASSWORD }).expect(200);
+      const res = await request(app.getHttpServer()).post('/api/auth/login').set('Origin', ORIGIN).send({ email: mail('admin').toUpperCase(), password: PASSWORD }).expect(200);
       const row = await session(sessionCookie(res));
       expect(row.tokenHash).not.toBe(tokenOf(sessionCookie(res)));
       expect(row.remember).toBe(false);
@@ -111,7 +116,8 @@ describe('authentication', () => {
 
     it('ends the session on logout and clears the cookie', async () => {
       const cookie = sessionCookie(await login('admin'));
-      const out = await request(app.getHttpServer()).post('/api/auth/logout').set('Cookie', cookie).expect(200);
+      const { csrfToken } = (await request(app.getHttpServer()).get('/api/auth/csrf').set('Cookie', cookie).expect(200)).body.data;
+      const out = await request(app.getHttpServer()).post('/api/auth/logout').set('Cookie', cookie).set('X-CSRF-Token', csrfToken).expect(200);
       expect(cookieOf(out)).toMatch(/actovara_session=;.*Expires=Thu, 01 Jan 1970/);
       await me(cookie).expect(401);
     });

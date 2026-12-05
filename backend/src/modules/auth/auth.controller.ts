@@ -7,6 +7,7 @@ import { AuthService } from './auth.service';
 import { clearSessionCookie, setSessionCookie } from './cookies';
 import { LoginDto } from './login.dto';
 import { Public } from './public.decorator';
+import { Sensitive } from './rate-limit';
 import { REMEMBER_MS, SessionService } from './session.service';
 import { AuthPayload } from './views';
 
@@ -18,6 +19,7 @@ export class AuthController {
   ) {}
 
   @Public()
+  @Sensitive()
   @Post('login')
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
@@ -34,6 +36,11 @@ export class AuthController {
     await this.sessions.revoke(auth);
     clearSessionCookie(res);
     return new ApiResult(null, 'Signed out');
+  }
+
+  @Get('csrf')
+  csrf(@CurrentAuth() auth: AuthContext): { csrfToken: string } {
+    return { csrfToken: auth.csrfSecret };
   }
 
   @Get('me')

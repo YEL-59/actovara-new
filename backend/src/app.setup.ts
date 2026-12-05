@@ -1,10 +1,24 @@
+import { ConfigService } from '@nestjs/config';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Logger } from 'nestjs-pino';
+import { securityHeaders } from './common/security-headers';
+import type { Env } from './config/env';
+import { appOrigin } from './modules/auth/csrf.guard';
 
 /** Shared by the server and the end-to-end tests. */
 export function configureApp(app: NestExpressApplication): void {
   app.useLogger(app.get(Logger));
   app.setGlobalPrefix('api');
+  app.use(securityHeaders);
+  // Only the web application may call the API from a browser.
+  app.enableCors({
+    origin: [appOrigin(app.get<ConfigService<Env, true>>(ConfigService))],
+    credentials: true,
+    methods: ['GET', 'POST', 'PATCH', 'DELETE'],
+    allowedHeaders: ['Content-Type', 'X-CSRF-Token', 'X-Request-Id'],
+    exposedHeaders: ['X-Request-Id', 'Retry-After'],
+    maxAge: 600,
+  });
   app.disable('x-powered-by');
   // Behind Nginx on the same server: take the client address from its X-Forwarded-For, and from nobody else.
   app.set('trust proxy', 'loopback');

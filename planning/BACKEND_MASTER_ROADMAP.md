@@ -3,7 +3,7 @@
 > **This is the only file used to execute and track the work.** Work top to bottom, one task at a time.
 > **Stack:** NestJS (Node.js 22+ LTS, TypeScript) · Prisma · PostgreSQL 15+ with Row-Level Security · Nginx
 > **Server:** ZenVM 3 (`206.162.244.42`, Ubuntu 24.04.5 LTS) · `actovara.com`, `app.`, `api.`, `staging.`
-> **Current position:** Stage 3, task 3.4 (3.1 blocked) · **Progress:** Stage 1 complete, Gate 1 passed · Stage 0 and 0.4 to 0.6 deferred
+> **Current position:** Stage 3, task 3.5 (3.1 blocked) · **Progress:** Stage 1 complete, Gate 1 passed · Stage 0 and 0.4 to 0.6 deferred
 
 ---
 
@@ -130,7 +130,7 @@ Read planning/BACKEND_MASTER_ROADMAP.md and planning/MEMORY.md. Execute the firs
       _Check:_ tests for success, wrong password, inactive user, suspended organisation, expired session.
 - [x] **3.3** Forgot/reset password and accept invite with hashed, single-use, expiring tokens (reset: 60 minutes).
       _Check:_ reused and expired tokens fail; unknown emails get the same response as known ones.
-- [ ] **3.4** Protection: rate limits on `/api/auth/*`, lockout after repeated failures, CSRF protection, security headers (HSTS, CSP, nosniff, frame deny), strict CORS.
+- [x] **3.4** Protection: rate limits on `/api/auth/*`, lockout after repeated failures, CSRF protection, security headers (HSTS, CSP, nosniff, frame deny), strict CORS.
       _Check:_ tests show lockout, rate limit and CSRF rejection; headers present.
 - [ ] **3.5** Role guards (`platform_admin`, `org_admin`, `manager`) and tenant context taken only from the session.
       _Check:_ role × endpoint tests; a forged `organisationId` in a request is ignored or rejected.

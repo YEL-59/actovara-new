@@ -12,12 +12,14 @@ import { BackgroundTasks } from '../src/common/background';
 import { hashPassword } from '../src/common/password';
 import { PrismaService } from '../src/database/prisma.service';
 import { AccountService } from '../src/modules/auth/account.service';
+import { RateLimiter } from '../src/modules/auth/rate-limit';
 import { hashToken } from '../src/modules/auth/session.service';
 import { EMAIL_TRANSPORT, TestTransport } from '../src/modules/email/transport';
 import { openSandbox } from './support/sandbox';
 
 const OLD = 'old-passphrase-for-tests-1';
 const NEW = 'new-passphrase-for-tests-2';
+const ORIGIN = new URL(process.env.APP_URL ?? 'http://localhost:3000').origin;
 
 describe('password reset and invitations', () => {
   let box: Awaited<ReturnType<typeof openSandbox>>;
@@ -38,6 +40,7 @@ describe('password reset and invitations', () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService).useValue(box.prisma)
       .overrideProvider(EMAIL_TRANSPORT).useValue(mail)
+      .overrideProvider(RateLimiter).useValue({ hit: () => null })
       .compile();
     app = moduleRef.createNestApplication<NestExpressApplication>();
     configureApp(app);
@@ -53,7 +56,7 @@ describe('password reset and invitations', () => {
     mail.outbox.length = 0;
   });
 
-  const server = () => request(app.getHttpServer());
+  const server = () => request.agent(app.getHttpServer()).set('Origin', ORIGIN);
   const idle = () => app.get(BackgroundTasks).idle();
   const forgot = async (email: string) => {
     const res = await server().post('/api/auth/forgot-password').send({ email });

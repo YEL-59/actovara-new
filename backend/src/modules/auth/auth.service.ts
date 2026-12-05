@@ -5,6 +5,7 @@ import { PrismaService } from '../../database/prisma.service';
 import type { RequestInfo } from '../audit/request-info';
 import { AuthContext, dbContextFor } from './auth-context';
 import type { LoginDto } from './login.dto';
+import { clearAttempts, countAttempt, LOCK_MINUTES, lockedError, MAX_FAILED_LOGINS } from './login-throttle';
 import { SessionService, SUSPENDED } from './session.service';
 import { AuthPayload, organisationView, userView } from './views';
 
@@ -18,7 +19,7 @@ interface LoginRow {
   org_status: string | null;
 }
 
-/** Lockout and rate limits are task 3.4; audit records are task 3.7. */
+/** Audit records are task 3.7. */
 @Injectable()
 export class AuthService {
   /** Checked when there is no real hash, so an unknown email takes as long as a wrong password. */
@@ -30,12 +31,19 @@ export class AuthService {
   ) {}
 
   async login(input: LoginDto, request: RequestInfo, userAgent: string): Promise<{ token: string; payload: AuthPayload }> {
+    const attempt = await countAttempt(this.prisma, input.email);
+    if (attempt.already_locked) throw lockedError(attempt.locked_until!);
+
     const [found] = await this.prisma.$queryRaw<LoginRow[]>`SELECT * FROM auth_user_by_email(${input.email.trim()})`;
     const passwordMatches = await verifyPassword(found?.password_hash ?? (await this.decoy), input.password);
     // Unknown, wrong password, invited and deactivated users all get the same answer.
     if (!found?.password_hash || !passwordMatches || found.user_status !== 'active') {
-      throw new UnauthorizedException(WRONG_CREDENTIALS);
+      if (attempt.locked_until) throw lockedError(attempt.locked_until);
+      const left = MAX_FAILED_LOGINS - attempt.attempts;
+      const warning = left <= 3 ? ` ${left} attempt${left === 1 ? '' : 's'} left before sign-in is locked for ${LOCK_MINUTES} minutes.` : '';
+      throw new UnauthorizedException(WRONG_CREDENTIALS + warning);
     }
+    await clearAttempts(this.prisma, input.email);
     // Said only to someone who knows the password.
     if (found.org_status === 'suspended') throw new ForbiddenException(SUSPENDED);
 

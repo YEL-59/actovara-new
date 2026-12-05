@@ -11,6 +11,7 @@ import { EmailService } from '../email/email.service';
 import { RenderedEmail, renderEmail } from '../email/templates';
 import type { TokenKind } from './account.dto';
 import { dbContextFor } from './auth-context';
+import { clearAttempts } from './login-throttle';
 import { hashToken, SessionService, SUSPENDED } from './session.service';
 import { userView } from './views';
 
@@ -113,6 +114,7 @@ export class AccountService {
       const now = new Date();
       await tx.user.update({ where: { id: user.id }, data: { passwordHash: await hashPassword(password) } });
       await tx.passwordResetToken.updateMany({ where: { userId: user.id, usedAt: null }, data: { usedAt: now } });
+      await clearAttempts(tx, user.email);
       // Whoever knew the old password is signed out.
       await tx.session.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: now } });
     });

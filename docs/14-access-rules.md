@@ -74,7 +74,7 @@ These `SECURITY DEFINER` functions are the only way across organisations. Each h
 | Function | Input | Returns | Used by |
 |---|---|---|---|
 | `auth_user_by_email` | email | user id, org id, role, status, password hash, organisation status | login, forgot password |
-| `auth_throttle_check`, `auth_throttle_record`, `auth_throttle_clear` | email hash | failures, locked until | login, reset password |
+| `auth_throttle_attempt`, `auth_throttle_clear` | email hash | attempts, locked until | login, reset password |
 | `session_by_hash` | token hash | session id, user id, org id, CSRF secret, expiry, revocation, user and organisation status | session guard |
 | `invite_by_hash`, `reset_by_hash` | token hash | token id, user id, org id, expiry, used | invite and reset |
 | `share_link_by_hash` | token hash | link id, org id | landlord page |
@@ -188,6 +188,7 @@ RLS limits a token request to one organisation. It does **not** limit it to one 
 
 | Token | Reaches | May do | Refused when | Rate limit |
 |---|---|---|---|---|
+| Sign in and forgot password (no token) | none | sign in, ask for a reset link | locked for 15 minutes after 10 failures (423) | 10 per minute per IP; other `/auth` routes 120 |
 | Invite (7 days, single use) | one user | check, accept | used, expired, organisation suspended | 10 per minute per IP |
 | Password reset (60 minutes, single use) | one user | check, set password | used, expired, user not active | 10 per minute per IP |
 | Landlord share link, optional password | one property, minimal summary | view | expired, revoked, property archived, organisation suspended (410); wrong password (401, then 429) | 30 per minute per IP |
