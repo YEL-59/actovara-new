@@ -175,3 +175,7 @@ PROJECT_STATUS.md এবং planning/MEMORY.md (চেকপয়েন্ট: 
 ## Task 2.5 (2026-12-05): DONE
 - src/database/seed/* (12 global document types always; demo org, 4 users, org types INS/TDP, 8 properties, 83 requirements only with NODE_ENV=development|test and a local database), src/common/password.ts (Argon2id, @node-rs/argon2). npm run db:seed. Demo password only from SEED_DEMO_PASSWORD (generated into backend/.env). Certificates and actions are not seeded.
 - Check: npx prisma db seed twice, second run changed nothing; production-mode seed on a temporary database created 12 types and 0 users; weak password refused; build, lint, 27 unit and 209 e2e tests passed. Next: 2.6 (needs a GitHub push; blocked by Stage 0).
+
+## Task 2.6 (2026-12-05): SKIPPED, not ticked; Gate 2 deferred
+- .github/workflows/ci.yml replaces the old template workflow (Standard Gate with Postgres 17, actions pinned to commits, npm audit: backend blocks on critical, frontend report-only). Never run: the local simulation was stopped and cleaned up when the developer skipped 2.6. Frontend build and validate-contracts from the Standard Gate not run on the Stage 2 commit.
+- Open: frontend Next.js 14.2.23 has critical npm advisories (needs a major upgrade, developer decision) before 9.2/launch. Stage 2 committed locally on stage-2-database (a19d233 plus records commit), not pushed. Next: 3.1 after Proceed; its check needs an email provider (Q-EMAIL-01).

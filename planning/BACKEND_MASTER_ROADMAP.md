@@ -3,7 +3,7 @@
 > **This is the only file used to execute and track the work.** Work top to bottom, one task at a time.
 > **Stack:** NestJS (Node.js 22+ LTS, TypeScript) · Prisma · PostgreSQL 15+ with Row-Level Security · Nginx
 > **Server:** ZenVM 3 (`206.162.244.42`, Ubuntu 24.04.5 LTS) · `actovara.com`, `app.`, `api.`, `staging.`
-> **Current position:** Stage 2, task 2.6 · **Progress:** Stage 1 complete, Gate 1 passed · Stage 0 and 0.4 to 0.6 deferred
+> **Current position:** Stage 3, task 3.1 (waiting for `Proceed`) · **Progress:** Stage 1 complete, Gate 1 passed · Stage 0 and 0.4 to 0.6 deferred
 
 ---
 
@@ -46,7 +46,7 @@ Read planning/BACKEND_MASTER_ROADMAP.md and planning/MEMORY.md. Execute the firs
 | ----- | ------------------------------------------------- | --------- | ----------------------- | --------------------------------------------------------------- |
 | 0     | Safety and decisions                              | 0%        | `DEFERRED` (not passed) |                                                                 |
 | 1     | Design: ERD, API contract, approval               | 0 → 10%   | `PASSED`                | 2026-12-05: developer approved with proposals; 0.4–0.6 deferred |
-| 2     | Database, RLS, audit foundation, seed, CI         | 10 → 25%  | `IN PROGRESS`           |                                                                 |
+| 2     | Database, RLS, audit foundation, seed, CI         | 10 → 25%  | `DEFERRED` (not passed) | Gate 2 deferred by the developer on 2026-12-05; 2.6 open |
 | 3     | Auth, roles, tenant isolation, team, email        | 25 → 40%  | `LOCKED`                |                                                                 |
 | 4     | Files, properties, catalogue, certificates, RAG   | 40 → 55%  | `LOCKED`                |                                                                 |
 | 5     | Actions, evidence, external links                 | 55 → 70%  | `LOCKED`                |                                                                 |
@@ -113,8 +113,11 @@ Read planning/BACKEND_MASTER_ROADMAP.md and planning/MEMORY.md. Execute the firs
       _Check:_ `npx prisma db seed` runs twice without duplicates; no seed password is usable in production.
 - [ ] **2.6** CI pipeline running the Standard Gate and `npm audit` on every push.
       _Check:_ a green run; a deliberately failing test turns it red.
+      `BLOCKED: skipped by the developer (2026-12-05). .github/workflows/ci.yml is written but has never run, on GitHub or locally; needs a push after 0.1-0.3`
 
 **Gate 2:** SG + 2.3 and 2.4 tests.
+
+> **Deferred 2026-12-05, not passed.** The developer accepts that Stage 3 starts without CI.
 
 ---
 
