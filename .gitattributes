@@ -1,0 +1,5 @@
+# Prisma checksums migration files, so their line endings must not change
+backend/prisma/migrations/**/*.sql text eol=lf
+
+# Server scripts run on Linux
+backend/ops/*.sh text eol=lf
