@@ -20,6 +20,14 @@ const nextConfig = {
   // This folder is the app root; the repository root has its own lockfile.
   outputFileTracingRoot: root,
   poweredByHeader: false,
+  async redirects() {
+    // Old document-types addresses. The screen lives at /settings/compliance-types.
+    return [
+      { source: '/settings/document-types', destination: '/settings/compliance-types', permanent: true },
+      { source: '/document-types', destination: '/settings/compliance-types', permanent: true },
+    ];
+  },
+
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
