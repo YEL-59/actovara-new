@@ -6,8 +6,10 @@ const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
  * Demo people and data are allowed only on a developer or test machine with a local database.
  * Anything unclear (no NODE_ENV, staging, production, a remote database) gets the catalogue only.
  */
-export function demoAllowed(nodeEnv: string | undefined, databaseUrl: string): boolean {
-  if (nodeEnv !== 'development' && nodeEnv !== 'test') return false;
+export function demoAllowed(nodeEnv: string | undefined, databaseUrl: string, explicitOverride = false): boolean {
+  // explicitOverride comes only from SEED_DEMO_DATA=true, set by an operator for a staging
+  // server whose database is on the same machine. The local-database check still applies.
+  if (nodeEnv !== 'development' && nodeEnv !== 'test' && !explicitOverride) return false;
   try {
     return LOCAL_HOSTS.includes(new URL(databaseUrl).hostname);
   } catch {

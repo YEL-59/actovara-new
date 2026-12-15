@@ -9,7 +9,7 @@ import { seedCatalogue, seedDemo } from './seed';
 async function main(): Promise<void> {
   const env = validateEnv(process.env);
   // NODE_ENV is read raw: a missing value must not count as development.
-  const demo = demoAllowed(process.env.NODE_ENV, env.DATABASE_URL);
+  const demo = demoAllowed(process.env.NODE_ENV, env.DATABASE_URL, process.env.SEED_DEMO_DATA === 'true');
   const password = demo ? demoPassword(process.env.SEED_DEMO_PASSWORD) : null;
   const client = new PrismaClient({ adapter: new PrismaPg({ connectionString: env.DATABASE_URL }) });
   try {

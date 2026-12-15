@@ -19,6 +19,12 @@ describe('demo data policy', () => {
     expect(demoAllowed('development', url)).toBe(false);
   });
 
+  it('allows production only with the explicit override and a local database', () => {
+    expect(demoAllowed('production', local, true)).toBe(true);
+    expect(demoAllowed('production', 'postgresql://u:p@203.0.113.10/db', true)).toBe(false);
+    expect(demoAllowed('production', local)).toBe(false);
+  });
+
   it('has no built-in password and refuses a weak one', () => {
     expect(demoPassword(undefined)).toBeNull();
     for (const weak of ['123456789012', 'password1234', 'onlyletterslong']) expect(() => demoPassword(weak)).toThrow(/SEED_DEMO_PASSWORD/);
