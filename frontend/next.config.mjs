@@ -25,6 +25,7 @@ const nextConfig = {
     return [
       { source: '/settings/document-types', destination: '/settings/compliance-types', permanent: true },
       { source: '/document-types', destination: '/settings/compliance-types', permanent: true },
+      { source: '/admin/document-types', destination: '/settings/compliance-types', permanent: true },
     ];
   },
 

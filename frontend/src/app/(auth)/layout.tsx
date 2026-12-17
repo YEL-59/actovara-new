@@ -32,9 +32,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <ShieldCheck className="h-3.5 w-3.5 text-gauge-green" aria-hidden />
             UK Property Compliance Platform
           </p>
-          <h1 className="mt-5 text-[1.85rem] font-bold leading-tight tracking-tight text-white">
+          <p className="mt-5 text-[1.85rem] font-bold leading-tight tracking-tight text-white">
             Stay ahead of every statutory duty across your portfolio.
-          </h1>
+          </p>
           <p className="mt-3 max-w-md text-[15px] leading-relaxed text-sidebar-muted">
             Centralise certificates, spot upcoming renewals early, and keep an audit-ready trail from inspection to sign-off.
           </p>

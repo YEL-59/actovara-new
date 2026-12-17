@@ -74,6 +74,7 @@ function ForgotPasswordContent() {
       <p className="mt-1 text-sm text-ink-muted">
         Enter the email address for your account and we will send a password reset link.
       </p>
+      <p className="mt-2 text-meta text-ink-muted">Fields marked <span className="text-danger-600" aria-hidden="true">*</span> are required.</p>
 
       {formError && (
         <Alert tone="error" title="Could not send reset link" className="mt-5" onDismiss={() => setFormError(null)}>

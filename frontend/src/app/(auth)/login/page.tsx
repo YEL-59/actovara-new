@@ -117,6 +117,7 @@ function LoginContent() {
         <div className="mb-6">
           <h1 className="text-[1.625rem] font-bold leading-8 text-ink">Sign in to Actovara</h1>
           <p className="mt-1 text-sm text-ink-muted">Enter your work email and password to access your portfolio.</p>
+          <p className="mt-2 text-meta text-ink-muted">Fields marked <span className="text-danger-600" aria-hidden="true">*</span> are required.</p>
         </div>
 
         {signedOut && !formError && (
@@ -169,7 +170,7 @@ function LoginContent() {
 
           <div className="flex items-center justify-between gap-3 pt-0.5">
             <Checkbox label="Remember me" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-            <Link href="/forgot-password" className="focus-ring rounded-md text-sm font-semibold text-brand-600 hover:underline">
+            <Link href="/forgot-password" className="focus-ring rounded-md text-sm font-semibold text-brand-600 underline underline-offset-2 hover:text-brand-700">
               Forgot password?
             </Link>
           </div>

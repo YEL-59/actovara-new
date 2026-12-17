@@ -37,7 +37,7 @@ const config: Config = {
           subtle: '#66707F', // 4.5:1 or better on white and on table headers (WCAG AA)
         },
         ok: { 50: '#F1F9F0', 100: '#D6F2DC', 600: '#037D1B', 700: '#026516' },
-        warn: { 50: '#FEF7E8', 100: '#FEEBBF', 600: '#E59306', 700: '#8A4B00' },
+        warn: { 50: '#FEF7E8', 100: '#FEEBBF', 600: '#A85F00', 700: '#8A4B00' },
         danger: { 50: '#FEF0F0', 100: '#FCDADC', 600: '#D4050F', 700: '#B0040C' },
         neutral: { 50: '#F5F7FC', 100: '#E2EAF2', 600: '#64748B', 700: '#334155' },
         gauge: { red: '#E5484D', amber: '#FEB82E', green: '#3CA03C' },

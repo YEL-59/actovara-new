@@ -1,2 +1,2 @@
-/** Public address of the web app. Switch to https once the certificate is live. */
-export const SITE_URL = 'http://www.actovara.com';
+/** Public address of the web app. Set NEXT_PUBLIC_SITE_URL per environment; defaults to the production https address. */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.actovara.com').replace(/\/+$/, '');

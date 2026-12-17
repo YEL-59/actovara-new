@@ -8,6 +8,7 @@
 > **Language Preference**: `EN` *(Configurable via `npm run settings` or `settings.json`)*  
 > **Backend Execution File**: `planning/BACKEND_MASTER_ROADMAP.md` (2026-12-05) - Gates 1, 4, 7 and 8 passed; frontend connected to the live API; 9.3 and 9.4 done; blocked: Stage 0, 2.6, 3.1, 5.4, Gate 6, 9.1, 9.2, 9.5, Stage 10; uncommitted work on branch stage-3-auth  
 > **Last Checkpoint**: `2026-12-05` — Stage 8 passed; Standard Gate passed (`89` unit + `417` e2e tests); remaining work needs the developer, client or server  
+> **SQA fixes (2026-12-17)**: QA-004, QA-005..010 fixed in code (build passed). QA-001 HTTPS, QA-002 OpenAPI export and QA-003 sample links remain open. Details in `planning/MEMORY.md`.
 
 ---
 

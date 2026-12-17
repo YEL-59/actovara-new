@@ -315,3 +315,11 @@ PROJECT_STATUS.md এবং planning/MEMORY.md (চেকপয়েন্ট: 
 - Re-verified all fixed items live in Chrome (0 runtime/Logo aspect errors, 0 unexpected 403s, all 3 roles + 3 viewports clean).
 
 
+
+## SQA Defect Fixes, 15 Dec 2026 SQA re-check (2026-12-17)
+- Source: `docs/Actovara_SQA_15Dec2026 (1).xlsx`, Defects sheet (QA-001..010). Status column updated per item.
+- Code fixed: QA-008 one H1 per auth page (`(auth)/layout.tsx`); QA-009 forgot-password link underlined, required-field legend (`login`, `forgot-password`), amber `warn-600` raised to `#A85F00` (2.47:1 -> 4.88:1 on white) in `tailwind.config.ts`; QA-007 `public/favicon.svg` + icon metadata in `app/layout.tsx`; QA-004 `/admin/document-types` redirect added in `next.config.mjs`; `lib/site.ts` reads `NEXT_PUBLIC_SITE_URL` (default https).
+- Already in 2f6eee5 and verified in code: QA-005 robots, QA-006 sitemap, QA-010 remember-me unchecked, QA-004 redirects.
+- Blocked / open: QA-001 HTTPS (server work: certbot, redirect, password rotation); QA-002 OpenAPI export still open (contract doc exists); QA-003 needs sample public links from the developer.
+- Build: `npm run build --prefix frontend` passed (0 errors). Served checks on `next start`: robots, sitemap, favicon.svg/ico/apple-touch, icon.png 200; document-type routes 308 to `/settings/compliance-types`. Backend not changed.
+- Uncommitted work left alone: backend email module changes, `docs/BACKEND_SRS.md`, `frontend/src/app/not-found.tsx`, `inputs/`.

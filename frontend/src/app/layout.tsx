@@ -13,7 +13,13 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: { default: 'Actovara — Know. Act. Prove.', template: '%s · Actovara' },
   description: 'Track property compliance certificates, renewals and remedial actions in one place.',
-  icons: { icon: '/images/brand/actovara-icon.png' },
+  icons: {
+    icon: [
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.ico', sizes: 'any' },
+    ],
+    apple: '/apple-touch-icon.png',
+  },
 };
 
 export const viewport: Viewport = {
