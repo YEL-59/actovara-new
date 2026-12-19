@@ -1,6 +1,6 @@
 import { safeError } from './email.service';
 import { EmailData, EmailKind, renderEmail } from './templates';
-import { createTransport, PermanentEmailError, TestTransport } from './transport';
+import { createTransport, PermanentEmailError, SmtpTransport, TestTransport } from './transport';
 
 const url = 'https://app.actovara.example/x?token=abc';
 const samples: { [K in EmailKind]: EmailData[K] } = {
@@ -35,13 +35,19 @@ describe('email templates', () => {
 
 describe('email transport', () => {
   it('keeps messages in test mode', async () => {
-    const transport = createTransport('development') as TestTransport;
+    const transport = createTransport({ nodeEnv: 'development' }) as TestTransport;
     await transport.send({ to: 'a@x.test', subject: 's', text: 't', html: 'h' });
     expect(transport.outbox).toHaveLength(1);
   });
 
+  it('uses the SMTP server when one is configured, in any environment', () => {
+    const smtp = { host: '127.0.0.1', port: 1025, secure: false, from: 'Actovara <no-reply@actovara.test>' };
+    expect(createTransport({ nodeEnv: 'production', smtp })).toBeInstanceOf(SmtpTransport);
+    expect(createTransport({ nodeEnv: 'development', smtp })).toBeInstanceOf(SmtpTransport);
+  });
+
   it('refuses to pretend in production', async () => {
-    await expect(createTransport('production').send({ to: 'a@x.test', subject: 's', text: 't', html: 'h' })).rejects.toThrow(PermanentEmailError);
+    await expect(createTransport({ nodeEnv: 'production' }).send({ to: 'a@x.test', subject: 's', text: 't', html: 'h' })).rejects.toThrow(PermanentEmailError);
   });
 
   it('removes links from stored errors', () => {

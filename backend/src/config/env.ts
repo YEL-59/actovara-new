@@ -24,10 +24,23 @@ const schema = z
     DATABASE_URL: z
       .string({ error: 'is required' })
       .regex(/^postgres(ql)?:\/\//, 'must be a postgresql:// connection string'),
+    /** Outgoing email server. Leave SMTP_HOST empty to send nothing (test mode or unconfigured). Any provider works: change these values to switch. */
+    SMTP_HOST: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+    SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+    SMTP_SECURE: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((v) => v === 'true'),
+    SMTP_USER: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+    SMTP_PASSWORD: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+    SMTP_FROM: z.preprocess(emptyToUndefined, z.string().min(3).optional()),
   })
   .superRefine((env, ctx) => {
     if ((env.NODE_ENV === 'production' || env.NODE_ENV === 'staging') && !env.FILE_SIGNING_SECRET) {
       ctx.addIssue({ code: 'custom', path: ['FILE_SIGNING_SECRET'], message: 'is required in staging and production' });
+    }
+    if (env.SMTP_HOST && !env.SMTP_FROM) {
+      ctx.addIssue({ code: 'custom', path: ['SMTP_FROM'], message: 'is required when SMTP_HOST is set' });
     }
   });
 
