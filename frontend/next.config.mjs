@@ -30,8 +30,10 @@ const nextConfig = {
   },
 
   async headers() {
+    // Staging: keep every page out of search indexes (set SITE_NOINDEX=true for staging builds only).
+    const noindex = process.env.SITE_NOINDEX === 'true' ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }] : [];
     return [
-      { source: '/:path*', headers: securityHeaders },
+      { source: '/:path*', headers: [...securityHeaders, ...noindex] },
       // Listed after the general rule, so these values win.
       ...TOKEN_PAGES.map((page) => ({
         source: `/${page}/:token`,

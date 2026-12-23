@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Actovara: Staging Server Access Request</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; color: #1a1a1a; line-height: 1.5; margin: 0; }
+  h1 { font-size: 18pt; margin: 0 0 4pt 0; }
+  h2 { font-size: 12.5pt; margin: 18pt 0 6pt 0; border-bottom: 1px solid #ccc; padding-bottom: 3pt; }
+  .meta { color: #555; font-size: 10pt; margin-bottom: 14pt; }
+  pre { background: #f4f4f4; border: 1px solid #ddd; padding: 8pt; font-family: Consolas, "Courier New", monospace; font-size: 9pt; white-space: pre-wrap; word-break: break-all; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; background: #f4f4f4; padding: 1pt 3pt; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0; font-size: 10pt; }
+  th, td { border: 1px solid #bbb; padding: 4pt 6pt; text-align: left; }
+  th { background: #eee; }
+  .note { border-left: 3px solid #c0392b; padding: 4pt 8pt; background: #fdf2f0; }
+  ul, ol { margin: 4pt 0 4pt 18pt; padding: 0; }
+  li { margin-bottom: 3pt; }
+</style>
+</head>
+<body>
+
+<h1>Staging Server Access Request</h1>
+<div class="meta">Project: Actovara &nbsp;|&nbsp; Server: 206.162.244.42 (Ubuntu 24.04 LTS) &nbsp;|&nbsp; To: Sardip Dhami &nbsp;|&nbsp; From: Actovara development team</div>
+
+<p>Hi Sardip,</p>
+
+<p>We have not been able to deploy to the staging server yet (IP: 206.162.244.42). Below is what is blocking us and what we need from you.</p>
+
+<h2>1. The problem</h2>
+<p>When we try to connect over SSH, the server replies <code>Permission denied (publickey)</code>. This means:</p>
+<ul>
+  <li>Password login to the server is disabled. This matches your security plan.</li>
+  <li>Our public key is not in the <code>authorized_keys</code> file for the <code>deploy</code> user. The <code>deploy</code> user may also not exist yet.</li>
+</ul>
+<p>Your plan from 7 December says root login stays disabled, so we will deploy as the <code>deploy</code> user, not root.</p>
+
+<h2>2. Our public key (safe to share, not secret)</h2>
+<pre>ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGK0ZjhGK4/7kggl6dFf8nzajBD0+9i36h06RqqsXHRU actovara-deploy</pre>
+<p>A public key only allows login. It cannot be used to get any secret from the server.</p>
+
+<h2>3. What to do on the server</h2>
+<p>Open the server <b>Console</b> (or VNC / Terminal) from the ZenexCloud panel, log in as root, and run these commands one at a time:</p>
+<pre># (a) Create the deploy user (skip if it already exists)
+adduser --disabled-password --gecos "" deploy
+
+# (b) Give the deploy user sudo access
+usermod -aG sudo deploy
+
+# (c) Add our SSH key
+mkdir -p /home/deploy/.ssh
+echo "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGK0ZjhGK4/7kggl6dFf8nzajBD0+9i36h06RqqsXHRU actovara-deploy" &gt;&gt; /home/deploy/.ssh/authorized_keys
+chmod 700 /home/deploy/.ssh
+chmod 600 /home/deploy/.ssh/authorized_keys
+chown -R deploy:deploy /home/deploy/.ssh
+
+# (d) Check that the key was added
+cat /home/deploy/.ssh/authorized_keys</pre>
+<p>If step (d) shows our key, this part is done.</p>
+
+<h2>4. Security settings to keep in place</h2>
+<p>After step 3, please confirm these are set, as in your earlier instructions:</p>
+<ul>
+  <li>In <code>/etc/ssh/sshd_config</code>: <code>PasswordAuthentication no</code> and <code>PermitRootLogin no</code></li>
+  <li>Firewall: only ports 22, 80 and 443 open. Ports 5432, 3000 and 5000 closed.</li>
+  <li>Fail2ban running.</li>
+</ul>
+<p>If you change <code>sshd_config</code>, run <code>systemctl restart ssh</code>.</p>
+<p class="note"><b>Important:</b> Do not close your current console session until you have tested a new login as <code>deploy</code> from a separate terminal. This prevents you from locking yourself out.</p>
+
+<h2>5. DNS records</h2>
+<p>Please add two A records in your DNS panel, both pointing to 206.162.244.42:</p>
+<table>
+  <tr><th>Type</th><th>Host</th><th>Value</th><th>TTL</th></tr>
+  <tr><td>A</td><td>app</td><td>206.162.244.42</td><td>Automatic</td></tr>
+  <tr><td>A</td><td>staging</td><td>206.162.244.42</td><td>Automatic</td></tr>
+</table>
+
+<h2>6. What to send us when done</h2>
+<ol>
+  <li>The last output of step (d), showing our key in <code>authorized_keys</code>.</li>
+  <li>Confirmation that the DNS records are added.</li>
+</ol>
+<p>Then we will test the <code>deploy</code> login and run the staging deployment.</p>
+
+<h2>7. Important</h2>
+<ul>
+  <li>Please do not send passwords or OTP codes in this chat. The root password was shared in an earlier conversation, so please change it in the ZenexCloud panel. If you need to send any password, use a one-time secret link such as onetimesecret.com.</li>
+  <li>If console access is not possible for any reason, tell us and we can set this up together in a short screen-share session.</li>
+</ul>
+
+<p>Thank you,<br>Actovara development team</p>
+
+</body>
+</html>

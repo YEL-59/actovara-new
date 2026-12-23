@@ -1,14 +1,15 @@
 # Actovara MVP: Backend Software Requirements Specification (Backend SRS)
 
-**Document Version:** 2.2 (Design approved by developer; client confirmation pending)  
-**Date:** 05 December 2026  
-**Prepared For:** Sardip Dhami, Fire & Safety Compliance Ltd  
-**Target Stack:** NestJS (TypeScript, Node.js 22+ LTS) · Prisma ORM · PostgreSQL 15+ · Nginx  
+**Document Version:** 2.2 (Design approved by developer; client confirmation pending)
+**Date:** 05 December 2026
+**Prepared For:** Sardip Dhami, Fire & Safety Compliance Ltd
+**Target Stack:** NestJS (TypeScript, Node.js 22+ LTS) · Prisma ORM · PostgreSQL 15+ · Nginx
 **Target Server:** ZenVM 3 Managed VPS (`206.162.244.42` · Ubuntu 24.04.5 LTS · 4 vCPU · 16 GB RAM · `actovara.com`)
 
 ---
 
 ## 1. Purpose & Scope
+
 This specification summarises the **backend, API, security, storage and deployment scope** of the **Actovara MVP** (**Know. Act. Prove.**), including property photographs and external action links.
 
 Detailed design: database `docs/07-database-design.md`, API `docs/08-api-contract.md`, access rules `docs/14-access-rules.md`. Order of work and acceptance checks: `planning/BACKEND_MASTER_ROADMAP.md`.
@@ -20,6 +21,7 @@ Detailed design: database `docs/07-database-design.md`, API `docs/08-api-contrac
 ## 2. Infrastructure & Security Architecture
 
 ### 2.1 Server & Hosting
+
 - **Reverse Proxy & TLS:** Nginx with Let's Encrypt certificates for `actovara.com`, `app.actovara.com`, `api.actovara.com` and `staging.actovara.com`.
 - **Environments:** staging and production with separate databases, files and secrets. Staging uses synthetic data and test email.
 - **Application Runtime:** Node.js 22+ LTS running the NestJS API, managed by systemd or PM2.
@@ -31,6 +33,7 @@ Detailed design: database `docs/07-database-design.md`, API `docs/08-api-contrac
 - **Hosting Location:** UK/EEA is required for hosting and backups; the location is to be confirmed.
 
 ### 2.2 Multi-Tenant Isolation & Roles
+
 - **Tenant Isolation:** every tenant table carries `orgId`, enforced by foreign keys, server-side scoping and RLS. The organisation comes only from the session or a secure token, never from the request. Another organisation's record returns `404`.
 - **Roles:**
   - `platform_admin`: organisations, seat limits, global document types and a restricted support audit view. No access to customer property data.
@@ -41,14 +44,14 @@ Detailed design: database `docs/07-database-design.md`, API `docs/08-api-contrac
 
 ## 3. Core Data (PostgreSQL)
 
-| Area | Tables |
-|---|---|
-| Organisation and identity | `Organisation`, `User` (status `invited` / `active` / `deactivated`), `Session`, `InviteToken`, `PasswordResetToken`, `LoginThrottle`, `OrgCounter` |
-| Files | `StoredFile` (checksum and malware scan status) |
-| Properties and compliance | `Property`, `ComplianceType`, `LegislationRef`, `PropertyRequirement`, `Certificate` (versioned) |
-| Actions | `Action`, `ActionUpdate` (timeline), `ActionAttachment`, `Evidence`, `ActionLink` (external contacts) |
-| Reports and sharing | `Report` (immutable snapshot and PDF), `ShareLink`, `ShareAccess` |
-| Notifications, imports, audit | `NotificationLog`, `ImportDraft`, `ImportLog`, `AuditLog` (append-only) |
+| Area                          | Tables                                                                                                                                              |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Organisation and identity     | `Organisation`, `User` (status `invited` / `active` / `deactivated`), `Session`, `InviteToken`, `PasswordResetToken`, `LoginThrottle`, `OrgCounter` |
+| Files                         | `StoredFile` (checksum and malware scan status)                                                                                                     |
+| Properties and compliance     | `Property`, `ComplianceType`, `LegislationRef`, `PropertyRequirement`, `Certificate` (versioned)                                                    |
+| Actions                       | `Action`, `ActionUpdate` (timeline), `ActionAttachment`, `Evidence`, `ActionLink` (external contacts)                                               |
+| Reports and sharing           | `Report` (immutable snapshot and PDF), `ShareLink`, `ShareAccess`                                                                                   |
+| Notifications, imports, audit | `NotificationLog`, `ImportDraft`, `ImportLog`, `AuditLog` (append-only)                                                                             |
 
 Columns, keys, indexes and RLS rules are defined in `docs/07-database-design.md`.
 
@@ -90,6 +93,7 @@ Columns, keys, indexes and RLS rules are defined in `docs/07-database-design.md`
 ---
 
 ## 5. Testing, Delivery & Acceptance
+
 - **Automated Tests:** roles, organisation isolation, RAG and status rules, certificate versions, action lifecycle, token links, uploads; run in CI on every push.
 - **API Contract:** the frontend runs against the live API (`NEXT_PUBLIC_USE_MOCKS=false`) as described in `docs/08-api-contract.md`.
 - **Quality:** security review (OWASP Top 10), accessibility (WCAG 2.2 AA), performance at an agreed load, and a successful restore from backup.
@@ -99,7 +103,17 @@ Columns, keys, indexes and RLS rules are defined in `docs/07-database-design.md`
 ---
 
 ## 6. To Be Confirmed
+
 - Client sign-off of the frontend, including the 19, 24 and 26 November changes.
 - Agreed budget and scope.
 - Email provider and sender domain; default reminder days.
 - Hosting and backup location.
+
+**Demo accounts**
+
+| Role           | Email                                                                             | Password              |
+| -------------- | --------------------------------------------------------------------------------- | --------------------- |
+| Platform admin | [daniel@actovara.example](mailto:daniel@actovara.example)                         | Demo-ddf11692a7165a98 |
+| Org admin      | [hannah.clarke@demolettings.example](mailto:hannah.clarke@demolettings.example)   | Demo-ddf11692a7165a98 |
+| Manager        | [james.patel@demolettings.example](mailto:james.patel@demolettings.example)       | Demo-ddf11692a7165a98 |
+| Manager        | [olivia.bennett@demolettings.example](mailto:olivia.bennett@demolettings.example) | Demo-ddf11692a7165a98 |

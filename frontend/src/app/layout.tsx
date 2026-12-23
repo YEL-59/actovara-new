@@ -13,6 +13,8 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: { default: 'Actovara — Know. Act. Prove.', template: '%s · Actovara' },
   description: 'Track property compliance certificates, renewals and remedial actions in one place.',
+  // Staging builds carry a noindex robots tag on every page.
+  ...(process.env.SITE_NOINDEX === 'true' ? { robots: { index: false, follow: false, nocache: true } } : {}),
   icons: {
     icon: [
       { url: '/favicon.svg', type: 'image/svg+xml' },
