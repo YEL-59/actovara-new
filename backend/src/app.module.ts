@@ -21,6 +21,7 @@ import { HealthModule } from './modules/health/health.module';
 import { ImportsModule } from './modules/imports/imports.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { OrganisationsModule } from './modules/organisations/organisations.module';
+import { SiteContentModule } from './modules/site-content/site-content.module';
 import { PropertiesModule } from './modules/properties/properties.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { SharingModule } from './modules/sharing/sharing.module';
@@ -50,6 +51,7 @@ import { TeamModule } from './modules/team/team.module';
     NotificationsModule,
     HealthModule,
     OrganisationsModule,
+    SiteContentModule,
     PropertiesModule,
     StatusModule,
     TeamModule,

@@ -1,4 +1,4 @@
-import { Building, Building2, ChartNoAxesColumn, ClipboardList, FileText, History, House, Settings, SquareCheck, type LucideIcon } from 'lucide-react';
+import { Building, Building2, ChartNoAxesColumn, ClipboardList, FileText, Globe, History, House, Settings, SquareCheck, type LucideIcon } from 'lucide-react';
 import type { Role } from '@/types/domain';
 
 export interface NavItem {
@@ -21,6 +21,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: '/admin/organisations', label: 'Organisations', icon: Building, roles: ['platform_admin'] },
   { href: '/settings/compliance-types', label: 'Document Types', icon: ClipboardList, roles: ['platform_admin'] },
   { href: '/settings/audit-log', label: 'Audit Log', icon: History, roles: ['platform_admin'] },
+  { href: '/admin/website', label: 'Website Content', icon: Globe, roles: ['platform_admin'] },
 ];
 
 const ROUTE_ROLES: { prefix: string; roles: Role[] }[] = [
@@ -29,6 +30,7 @@ const ROUTE_ROLES: { prefix: string; roles: Role[] }[] = [
   { prefix: '/settings/team', roles: ['org_admin'] },
   { prefix: '/settings', roles: ORG },
   { prefix: '/admin/organisations', roles: ['platform_admin'] },
+  { prefix: '/admin/website', roles: ['platform_admin'] },
   { prefix: '/dashboard', roles: ORG },
   { prefix: '/properties', roles: ORG },
   { prefix: '/certificates', roles: ORG },

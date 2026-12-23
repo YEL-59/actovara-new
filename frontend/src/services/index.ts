@@ -23,4 +23,6 @@ export { importsService, SAMPLE_PROPERTY_CSV, SAMPLE_CERTIFICATE_CSV } from './i
 export type { ImportPreviewInput, ImportCommitResult } from './imports.service';
 export { demoService } from './demo.service';
 export { authService } from './auth.service';
+export { siteContentService } from './site-content.service';
+export type { SiteContentInput, AdminSiteData } from './site-content.service';
 export type { AuthPayload, LoginInput, TokenCheck, TokenStatus } from './auth.service';
