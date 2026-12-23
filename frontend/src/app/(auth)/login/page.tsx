@@ -10,7 +10,7 @@ import { homeFor } from '@/components/layout/nav';
 import { safeNext } from '@/lib/password';
 import { useSession } from '@/lib/session-mock';
 import { DEMO_PASSWORD, DEMO_USERS } from '@/mocks/auth';
-import { authService, currentMockState, errorMessage, isApiError } from '@/services';
+import { authService, currentMockState, isApiError } from '@/services';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -102,7 +102,7 @@ function LoginContent() {
           setFormError({ title: 'Sign-in failed', detail: err.message });
         }
       } else {
-        setFormError({ title: 'Sign-in failed', detail: errorMessage(err) });
+        setFormError({ title: 'Sign-in failed', detail: 'We could not complete sign-in. Check your connection and try again.' });
       }
     } finally {
       setSubmitting(false);
@@ -176,7 +176,12 @@ function LoginContent() {
           />
 
           <div className="flex items-center justify-between gap-3 pt-0.5">
-            <Checkbox label="Remember me" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+            <Checkbox
+              label="Remember me"
+              description="Keeps you signed in on this device. Leave unticked on a shared computer."
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+            />
             <Link href={nextParam ? `/forgot-password?next=${encodeURIComponent(nextParam)}` : '/forgot-password'} className="focus-ring rounded-md text-sm font-semibold text-brand-600 underline underline-offset-2 hover:text-brand-700">
               Forgot password?
             </Link>
@@ -221,18 +226,34 @@ function LoginContent() {
   );
 }
 
+/** Sized to match the real sign-in card so the form does not jump when it loads (QA-018). */
 function LoginSkeleton() {
   return (
     <LoadingRegion label="Loading sign-in form">
-      <Card padding="md" className="sm:p-7 space-y-4">
-        <Skeleton className="h-7 w-48" />
-        <Skeleton className="h-4 w-64" />
-        <div className="space-y-3 pt-2">
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-12 w-full" />
-        </div>
-      </Card>
+      <div className="space-y-5">
+        <Card padding="md" className="sm:p-7 shadow-card min-h-[400px]">
+          <div className="mb-6 space-y-2">
+            <Skeleton className="h-8 w-64" />
+            <Skeleton className="h-4 w-80 max-w-full" />
+            <Skeleton className="h-3 w-56" />
+          </div>
+          <div className="space-y-4">
+            <div className="space-y-1.5">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-11 w-full" />
+            </div>
+            <div className="space-y-1.5">
+              <Skeleton className="h-4 w-20" />
+              <Skeleton className="h-11 w-full" />
+            </div>
+            <div className="flex items-center justify-between pt-0.5">
+              <Skeleton className="h-5 w-32" />
+              <Skeleton className="h-5 w-28" />
+            </div>
+            <Skeleton className="mt-2 h-12 w-full" />
+          </div>
+        </Card>
+      </div>
     </LoadingRegion>
   );
 }

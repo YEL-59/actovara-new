@@ -194,7 +194,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(functi
         {...props}
       />
       <div className="flex flex-col">
-        <label htmlFor={id} className="cursor-pointer text-[15px] font-medium text-ink">
+        <label htmlFor={id} className="inline-flex min-h-[44px] cursor-pointer items-center text-[15px] font-medium text-ink">
           {label}
         </label>
         {description && (
