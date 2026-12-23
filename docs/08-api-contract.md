@@ -19,16 +19,20 @@
 **Success envelope**
 
 ```json
-{ "success": true, "statusCode": 200, "message": "OK", "meta": { "page": 1, "limit": 25, "total": 42, "totalPage": 2 }, "data": {} }
+{ "success": true, "statusCode": 200, "message": "OK", "requestId": "...", "meta": { "page": 1, "limit": 25, "total": 42, "totalPage": 2 }, "data": {} }
 ```
 
-`meta` is present on paginated lists only. Creating a resource returns 201.
+`meta` is present on paginated lists only. Creating a resource returns 201. Every success carries `requestId`, which matches the server log entry.
 
 **Error envelope**
 
 ```json
-{ "success": false, "statusCode": 400, "message": "Enter a title.", "errorSources": [{ "path": "title", "message": "Enter a title." }], "requestId": "..." }
+{ "success": false, "statusCode": 400, "code": "BAD_REQUEST", "message": "Enter a title.", "errorSources": [{ "path": "title", "message": "Enter a title." }], "requestId": "..." }
 ```
+
+`code` is a stable value for each status (for example `NOT_FOUND`, `FORBIDDEN`, `TOO_MANY_REQUESTS`, `INTERNAL_ERROR`). Clients should branch on `code`, not on `message`. Unknown routes return `NOT_FOUND` with the message "The requested address does not exist."
+
+**Health:** `GET /api/health` returns `{ "status": "ok" }` only in production and staging. Other environments also include `database` and `uptime`.
 
 **Pagination:** `page` (default 1), `limit` (maximum 500, because the pickers in the UI request 500).
 

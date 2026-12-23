@@ -2,6 +2,7 @@ import { ConfigService } from '@nestjs/config';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { json, NextFunction, Request, Response } from 'express';
 import { Logger } from 'nestjs-pino';
+import { errorCode } from './common/error-code';
 import { securityHeaders } from './common/security-headers';
 import type { Env } from './config/env';
 import { appOrigin } from './modules/auth/csrf.guard';
@@ -28,7 +29,8 @@ export function configureApp(app: NestExpressApplication): void {
       const tooLarge = (error as { type?: string }).type === 'entity.too.large';
       const statusCode = tooLarge ? 413 : 400;
       const message = tooLarge ? 'The file is larger than 2 MB.' : 'The request could not be read.';
-      res.status(statusCode).json({ success: false, statusCode, message, errorSources: [] });
+      const requestId = (req as Request & { id?: string }).id ?? null;
+      res.status(statusCode).json({ success: false, statusCode, code: errorCode(statusCode), message, errorSources: [], requestId });
     }),
   );
   app.disable('x-powered-by');
