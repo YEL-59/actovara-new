@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { CalendarClock, CircleCheck, Clock, EyeOff, FileLock2, Info, KeyRound, LinkIcon, ShieldOff, SquareCheck, TimerOff } from 'lucide-react';
 import { Logo } from '@/components/layout/Logo';
 import { PasswordInput } from '@/components/auth/PasswordInput';
@@ -295,6 +296,9 @@ export function PublicSharePage({ token }: { token: string }) {
       {state.kind === 'invalid' && (
         <StateCard icon={<LinkIcon />} title="Link not recognised">
           Check you copied the whole address from the message you received. If it still does not work, ask the property manager for a new link.
+          <span className="mt-4 block">
+            <Link href="/support" className="focus-ring font-semibold text-brand-600 underline underline-offset-2">Get help</Link>
+          </span>
         </StateCard>
       )}
       {state.kind === 'gone' && state.reason === 'expired' && (

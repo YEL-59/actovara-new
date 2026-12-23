@@ -209,6 +209,14 @@ function LoginContent() {
           </div>
         </Card>
       )}
+
+      <nav aria-label="Legal and support" className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-meta">
+        <Link href="/privacy" className="focus-ring rounded-md text-ink-muted underline underline-offset-2 hover:text-ink">Privacy</Link>
+        <Link href="/terms" className="focus-ring rounded-md text-ink-muted underline underline-offset-2 hover:text-ink">Terms</Link>
+        <Link href="/cookies" className="focus-ring rounded-md text-ink-muted underline underline-offset-2 hover:text-ink">Cookies</Link>
+        <Link href="/contact" className="focus-ring rounded-md text-ink-muted underline underline-offset-2 hover:text-ink">Contact</Link>
+        <Link href="/support" className="focus-ring rounded-md text-ink-muted underline underline-offset-2 hover:text-ink">Support</Link>
+      </nav>
     </div>
   );
 }
