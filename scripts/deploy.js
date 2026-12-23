@@ -51,6 +51,9 @@ const EXCLUDES = [
   'dist',
   'generated',
   'inputs',
+  '.vscode',
+  '.agents',
+  '.claude',
   '*.tsbuildinfo',
   '.telegram-state.json',
   '.env',
@@ -114,9 +117,9 @@ cd ${REMOTE_DIR}/frontend
 npm ci --no-audit --no-fund
 NEXT_TELEMETRY_DISABLED=1 npm run build
 echo '> Restarting services'
-systemctl restart actovara-api actovara-web
+sudo systemctl restart actovara-api actovara-web
 sleep 6
-systemctl is-active actovara-api actovara-web
+sudo systemctl is-active actovara-api actovara-web
 echo '> Health checks'
 curl -s -o /dev/null -w 'api  %{http_code}\\n' http://127.0.0.1:5000/api/health
 curl -s -o /dev/null -w 'web  %{http_code}\\n' http://127.0.0.1:3000/login
@@ -149,3 +152,4 @@ try {
   console.error(`\nDeploy failed: ${error.message}`);
   process.exit(1);
 }
+
