@@ -41,3 +41,6 @@ backend/src/generated/
 
 # Private uploaded files (local dev/test)
 backend/storage/
+
+# Client inputs (documents, chat exports, screenshots): never commit
+inputs/
