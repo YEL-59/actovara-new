@@ -343,3 +343,13 @@ PROJECT_STATUS.md এবং planning/MEMORY.md (চেকপয়েন্ট: 
 - QA-003 (2026-12-17): accepted invite for the test mailbox (QA Mailbox, manager, active). Assigned ACT-0001 to that user; action_assigned email status=sent (with unsubscribe link). Mailbox status: invite sent, action_external sent, action_assigned sent. Remaining: QA opens the action link and the unsubscribe link from the mailbox.
 - Skipped by the developer (2026-12-17): QA-007 favicon artwork (no artwork file received; current favicon.svg stays). QA-003 manual steps (action link comment and unsubscribe page check in the QA Mailbox) not done here. Done: QA-001, QA-002, QA-011, QA-012; QA-004..010 fixed in code earlier, not re-checked in a browser since the last deploy. Open: confirm the Dec 14 deploy key was made on a clean device; review docs/16-test-report.md before any commit. Nothing committed or pushed.
 - Pushed 57a4d20 to origin/fresh-2026-12-15 (fast-forward from ea04cb7, no force). main not touched. Not pushed: docs/QA_AUTH_CONTRACT.md (contains the demo passwords added to the file on disk; must be removed before commit) and the other uncommitted working-tree files.
+
+## 2026-12-23 — Phase A SQA fixes (from docs/Actovara_SQA_23Dec2026.xlsx)
+- QA-003: `UnsubscribePanel` rejects malformed unsubscribe tokens up front (shape check: orgId.userId.signature); no button shown for them.
+- QA-015: 404 page primary CTA is now "Sign in"; "Go to dashboard" is secondary.
+- QA-016: login and forgot-password move focus to the first invalid field on validation error.
+- QA-017: "Forgot password?" and "Back to sign in" keep the `next` param. `safeNext` already blocks external URLs.
+- Not done in Phase A: QA-014 (needs support contact, open question), QA-007 (favicon artwork), QA-018 (skeleton flash), QA-019–024 (server or polish items).
+- Verification: `npm run build --prefix frontend` exit 0. Browser checks not run.
+- Files: frontend/src/components/sharing/UnsubscribePanel.tsx, frontend/src/app/not-found.tsx, frontend/src/app/(auth)/login/page.tsx, frontend/src/app/(auth)/forgot-password/page.tsx.
+- Not committed or pushed.

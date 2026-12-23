@@ -1,7 +1,8 @@
 'use client';
 
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, Mail } from 'lucide-react';
 import { Alert, Button, Card, Input, LoadingRegion, Skeleton } from '@/components/ui';
 import { DEMO_TOKENS } from '@/mocks/auth';
@@ -18,6 +19,9 @@ export default function ForgotPasswordPage() {
 }
 
 function ForgotPasswordContent() {
+  const searchParams = useSearchParams();
+  const nextParam = searchParams.get('next');
+  const emailRef = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState<string | undefined>();
   const [formError, setFormError] = useState<string | null>(null);
@@ -42,6 +46,7 @@ function ForgotPasswordContent() {
     const trimmed = email.trim();
     if (!EMAIL_RE.test(trimmed)) {
       setEmailError('Enter a valid email address.');
+      emailRef.current?.focus();
       return;
     }
 
@@ -63,7 +68,7 @@ function ForgotPasswordContent() {
   return (
     <Card padding="md" className="sm:p-7 shadow-card">
       <Link
-        href="/login"
+        href={nextParam ? `/login?next=${encodeURIComponent(nextParam)}` : '/login'}
         className="focus-ring mb-4 inline-flex items-center gap-1.5 rounded-md text-sm font-semibold text-ink-muted hover:text-ink"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden />
@@ -115,6 +120,7 @@ function ForgotPasswordContent() {
       ) : (
         <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
           <Input
+            ref={emailRef}
             label="Work email"
             type="email"
             autoComplete="email"

@@ -6,9 +6,12 @@ import { Logo } from '@/components/layout/Logo';
 import { Alert, Button, Card } from '@/components/ui';
 import { errorMessage, isApiError, notificationsService } from '@/services';
 
+/** Shape of a signed token: orgId.userId.signature (see backend unsubscribe-token). Checked here so a broken link is caught before any click. */
+const TOKEN_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[A-Za-z0-9_-]{20,}$/;
+
 /** One deliberate click: mail scanners that open links must not unsubscribe anyone. */
 export function UnsubscribePanel({ token }: { token: string }) {
-  const [state, setState] = useState<'ask' | 'sending' | 'done' | 'invalid'>('ask');
+  const [state, setState] = useState<'ask' | 'sending' | 'done' | 'invalid'>(() => (TOKEN_SHAPE.test(token) ? 'ask' : 'invalid'));
   const [error, setError] = useState<string | null>(null);
 
   const stop = async () => {

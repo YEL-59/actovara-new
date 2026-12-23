@@ -71,3 +71,8 @@ Read PROJECT_STATUS.md and planning/MEMORY.md (Checkpoint: 2026-11-17 18:03) to 
 | `TASK-003` | Backend API | NestJS Modular REST APIs, RBAC, PDF Reports & Audit Trail | `BACKLOG` | Awaiting `TASK-002` |
 | `TASK-005` | Full-Stack | Frontend Live API Integration (`NEXT_PUBLIC_USE_MOCKS=false`) & 6-State QA | `BACKLOG` | Awaiting `TASK-003`, `TASK-004` |
 | `TASK-006` | QA | Full Platform Verification, Contract Validation & Handover Audit | `BACKLOG` | Awaiting `TASK-005` |
+
+## SQA Phase A (23 Dec 2026)
+- Done (code, build passes): QA-003, QA-015, QA-016, QA-017. Details in planning/MEMORY.md.
+- Still open in Phase A: QA-014 (needs support contact), QA-007, QA-018.
+- Not committed or pushed.

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Lock, Mail } from 'lucide-react';
@@ -34,6 +34,8 @@ function LoginContent() {
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
   const [formError, setFormError] = useState<{ title: string; detail: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
 
   const mockState = currentMockState();
   const signedOut = searchParams.get('signedOut') === '1';
@@ -64,6 +66,9 @@ function LoginContent() {
     if (!EMAIL_RE.test(email.trim())) errs.email = 'Enter a valid email address.';
     if (!password) errs.password = 'Enter your password.';
     setFieldErrors(errs);
+    // Move keyboard and screen-reader focus to the first field that needs fixing.
+    if (errs.email) emailRef.current?.focus();
+    else if (errs.password) passwordRef.current?.focus();
     return Object.keys(errs).length === 0;
   }
 
@@ -140,6 +145,7 @@ function LoginContent() {
 
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <Input
+            ref={emailRef}
             label="Work email"
             type="email"
             autoComplete="email"
@@ -155,6 +161,7 @@ function LoginContent() {
           />
 
           <PasswordInput
+            ref={passwordRef}
             label="Password"
             autoComplete="current-password"
             placeholder="Enter your password"
@@ -170,7 +177,7 @@ function LoginContent() {
 
           <div className="flex items-center justify-between gap-3 pt-0.5">
             <Checkbox label="Remember me" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-            <Link href="/forgot-password" className="focus-ring rounded-md text-sm font-semibold text-brand-600 underline underline-offset-2 hover:text-brand-700">
+            <Link href={nextParam ? `/forgot-password?next=${encodeURIComponent(nextParam)}` : '/forgot-password'} className="focus-ring rounded-md text-sm font-semibold text-brand-600 underline underline-offset-2 hover:text-brand-700">
               Forgot password?
             </Link>
           </div>
