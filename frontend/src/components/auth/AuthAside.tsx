@@ -3,7 +3,6 @@
 import Image from 'next/image';
 import { BarChart3, CalendarClock, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { Logo } from '@/components/layout/Logo';
-import { RiverParticles } from '@/components/ui/RiverParticles';
 import { usePublicSiteState } from '@/lib/hooks/usePublicSite';
 
 /**
@@ -58,7 +57,6 @@ export function AuthAside() {
           <path d="M1000 0 L 1000 900 L 830 900 C 800 560, 930 330, 955 0 Z" fill="url(#auth-light)" />
           <path d="M880 0 C 880 260, 712 520, 738 900 L 826 900 C 800 560, 960 300, 962 0 Z" fill="url(#auth-band)" />
         </svg>
-        <RiverParticles className="max-lg:hidden" minLeft={74} maxLeft={97} />
       </div>
 
       <div className="flex items-center justify-between gap-4 lg:block">

@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, ShieldCheck } from 'lucide-react';
 import { Logo } from '@/components/layout/Logo';
 import { Alert, LoadingRegion, Skeleton } from '@/components/ui';
-import { RiverParticles } from '@/components/ui/RiverParticles';
 import { paragraphs, usePublicSiteState } from '@/lib/hooks/usePublicSite';
 import { DEFAULT_LEGAL_PAGES, LegalSlug, SAMPLE_NOTE, SiteContent } from '@/lib/site-content';
 import { SiteFooter } from './SiteFooter';
@@ -56,7 +55,6 @@ export function LegalShell({
             </defs>
             <path d="M880 0 C 860 120, 1000 160, 1000 260 L 1000 400 L 960 400 C 960 270, 830 200, 840 0 Z" fill="url(#legal-band)" opacity="0.9" />
           </svg>
-          <RiverParticles minLeft={84} maxLeft={98} count={14} />
         </div>
 
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 pt-5 sm:px-6">
