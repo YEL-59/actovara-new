@@ -20,6 +20,8 @@ export { reportsService, sharingService, publicShareService, SHARE_DEFAULT_DAYS,
 export { organisationService, teamService, notificationsService, auditService, adminService } from './organisation.service';
 export type { AuditQuery } from './organisation.service';
 export { importsService, SAMPLE_PROPERTY_CSV, SAMPLE_CERTIFICATE_CSV } from './imports.service';
+export { inboxService } from './inbox.service';
+export type { InboxItem, InboxList, InboxQuery } from './inbox.service';
 export type { ImportPreviewInput, ImportCommitResult } from './imports.service';
 export { demoService } from './demo.service';
 export { authService } from './auth.service';

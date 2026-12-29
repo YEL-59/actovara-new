@@ -38,7 +38,10 @@ export class Notifier {
   async queueAssignment(tx: Prisma.TransactionClient, orgId: string, actionId: string, actorId: string): Promise<PendingNotification | null> {
     const action = await tx.action.findUniqueOrThrow({ where: { id: actionId }, include: { owner: true, property: { select: { name: true } } } });
     const owner = action.owner;
-    if (owner.id === actorId || owner.status !== 'active' || readPrefs(owner.notificationPrefs).unsubscribed) return null;
+    if (owner.id === actorId || owner.status !== 'active') return null;
+    // The in-app notice is always shown; only the email depends on the user's preference.
+    await this.addInbox(tx, orgId, owner.id, { kind: 'action_assigned', title: `Action assigned: ${action.reference}`, body: action.title, link: `/actions/${actionId}` });
+    if (readPrefs(owner.notificationPrefs).unsubscribed) return null;
     const rendered = renderEmail('action_assigned', {
       name: owner.name,
       reference: action.reference,
@@ -58,6 +61,38 @@ export class Notifier {
       entityId: actionId,
     });
     return id ? { id, rendered } : null;
+  }
+
+  /** In-app notice for one user, written in the same transaction as the change that caused it. */
+  async addInbox(
+    tx: Prisma.TransactionClient,
+    orgId: string,
+    userId: string,
+    item: { kind: string; title: string; body?: string; link?: string },
+  ): Promise<void> {
+    await tx.inboxNotification.create({
+      data: {
+        orgId,
+        userId,
+        kind: item.kind,
+        title: item.title.slice(0, 200),
+        body: (item.body ?? '').slice(0, 500),
+        link: item.link ? item.link.slice(0, 300) : null,
+      },
+    });
+  }
+
+  /** Tells the active org admins (not the person who sent it) that an action is waiting for verification. */
+  async notifyVerificationRequested(tx: Prisma.TransactionClient, orgId: string, actionId: string, actorId: string, reference: string, title: string): Promise<void> {
+    const admins = await tx.user.findMany({ where: { orgId, role: 'org_admin', status: 'active', NOT: { id: actorId } }, select: { id: true } });
+    for (const admin of admins) {
+      await this.addInbox(tx, orgId, admin.id, {
+        kind: 'verification_requested',
+        title: `Verification requested: ${reference}`,
+        body: title,
+        link: `/actions/${actionId}`,
+      });
+    }
   }
 
   sendLater(context: DbContext, pending: PendingNotification | null): void {

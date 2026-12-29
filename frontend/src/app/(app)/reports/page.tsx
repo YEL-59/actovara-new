@@ -10,6 +10,7 @@ import {
   Alert,
   Button,
   EmptyState,
+  useToast,
   Input,
   KpiTile,
   Select,
@@ -24,7 +25,7 @@ import {
 import { formatDate, formatDateTime, formatFileSize } from '@/lib/format';
 import { useApi } from '@/lib/hooks/useApi';
 import { useSession } from '@/lib/session-mock';
-import { propertiesService, reportsService } from '@/services';
+import { errorMessage, propertiesService, reportsService } from '@/services';
 import type { ReportView } from '@/types/domain';
 
 export default function ReportsPage() {
@@ -39,6 +40,26 @@ export default function ReportsPage() {
   const search = searchParams.get('search') ?? '';
   const [searchDraft, setSearchDraft] = useState(search);
   const [generateOpen, setGenerateOpen] = useState(false);
+  const [portfolioBusy, setPortfolioBusy] = useState(false);
+  const toast = useToast();
+
+  async function downloadPortfolio() {
+    setPortfolioBusy(true);
+    try {
+      const res = await reportsService.portfolio();
+      const a = document.createElement('a');
+      a.href = res.data.url;
+      a.download = res.data.fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast.success('Portfolio summary download started');
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setPortfolioBusy(false);
+    }
+  }
   const [shareTarget, setShareTarget] = useState<{ propertyId: string; propertyName: string } | null>(null);
 
   const setParam = useCallback(
@@ -91,9 +112,14 @@ export default function ReportsPage() {
         description="Point-in-time PDF compliance reports generated for your properties"
         actions={
           canGenerate && (
-            <Button leftIcon={<FilePlus2 className="h-4 w-4" />} onClick={() => setGenerateOpen(true)}>
-              Generate report
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" leftIcon={<Download className="h-4 w-4" />} isLoading={portfolioBusy} onClick={downloadPortfolio}>
+                Portfolio summary
+              </Button>
+              <Button leftIcon={<FilePlus2 className="h-4 w-4" />} onClick={() => setGenerateOpen(true)}>
+                Generate report
+              </Button>
+            </div>
           )
         }
       />

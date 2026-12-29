@@ -26,6 +26,7 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 const ROUTE_ROLES: { prefix: string; roles: Role[] }[] = [
+  { prefix: '/notifications', roles: ORG },
   { prefix: '/settings/compliance-types', roles: ['platform_admin', 'org_admin', 'manager'] },
   { prefix: '/settings/audit-log', roles: ['platform_admin', 'org_admin'] },
   { prefix: '/settings/team', roles: ['org_admin'] },

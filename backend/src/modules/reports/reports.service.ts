@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { DbContext, runInContext } from '../../database/db-context';
 import { PrismaService } from '../../database/prisma.service';
@@ -6,6 +7,7 @@ import { AuditService, Performer } from '../audit/audit.service';
 import { FilesService, fileSummary, SignedFileUrl } from '../files/files.service';
 import { todayInTimezone } from '../status/status.engine';
 import { StatusService } from '../status/status.service';
+import { renderPortfolioPdf, PortfolioRow } from './report.portfolio';
 import { renderReportPdf } from './report.pdf';
 import { buildSnapshot, DISCLAIMER_VERSION } from './report.snapshot';
 
@@ -123,6 +125,59 @@ export class ReportsService {
       });
       return signed;
     });
+  }
+
+  /**
+   * One PDF summarising every active property. It is stored like a property report, and the signed
+   * download link is returned. Each property is read with the same snapshot as its own report.
+   */
+  async generatePortfolio(tenant: TenantContext, by: Performer): Promise<SignedFileUrl> {
+    let stored: StoredFile | undefined;
+    try {
+      return await runInContext(this.prisma, tenant, async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`report:${tenant.orgId}`}))`;
+        const org = await tx.organisation.findUniqueOrThrow({ where: { id: tenant.orgId }, select: { name: true, timezone: true } });
+        const properties = await tx.property.findMany({
+          where: { status: 'active' },
+          orderBy: { name: 'asc' },
+          select: { id: true, name: true, reference: true, type: true },
+        });
+        const rows: PortfolioRow[] = [];
+        for (const property of properties) {
+          const { summary } = await buildSnapshot(tx, this.status, tenant.orgId, property.id);
+          rows.push({
+            name: property.name,
+            reference: property.reference,
+            type: property.type,
+            rag: summary.rag,
+            overdue: summary.overdue,
+            dueSoon: summary.dueSoon,
+            missing: summary.missing,
+            openActions: summary.openActions,
+          });
+        }
+        const generatedAt = new Date();
+        const today = todayInTimezone(org.timezone, generatedAt).replace(/-/g, '');
+        const reference = `ACT-PORTFOLIO-${today}-${randomUUID().slice(0, 6).toUpperCase()}`;
+        const user = await tx.user.findUniqueOrThrow({ where: { id: by.userId }, select: { name: true } });
+        const pdf = await renderPortfolioPdf({ reference, generatedAt, generatedByName: user.name, organisationName: org.name, rows });
+        stored = await this.files.storeUpload(tx, tenant, { buffer: pdf, originalName: `${reference}.pdf` }, 'document', {
+          by,
+          entityType: 'organisation',
+          entityId: tenant.orgId,
+        });
+        await this.audit.recordBy(tx, by, {
+          action: 'export',
+          entityType: 'organisation',
+          entityId: tenant.orgId,
+          summary: `Generated portfolio summary ${reference} (${rows.length} properties)`,
+        });
+        return this.files.signDownload(tenant.orgId, stored);
+      });
+    } catch (error) {
+      if (stored) await this.files.removeStored(stored.storageKey);
+      throw error;
+    }
   }
 
   private async nextReference(tx: Prisma.TransactionClient, orgId: string, propertyReference: string, today: string): Promise<string> {

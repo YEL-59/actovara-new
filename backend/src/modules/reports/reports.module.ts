@@ -47,6 +47,12 @@ export class ReportsController {
     return new ApiResult(await this.reports.generate(tenant, body.propertyId, by), 'Report generated');
   }
 
+  /** Portfolio summary of every active property. Returns a signed download link. */
+  @Post('portfolio')
+  async portfolio(@Tenant() tenant: TenantContext, @By() by: Performer) {
+    return new ApiResult(await this.reports.generatePortfolio(tenant, by), 'Portfolio summary generated');
+  }
+
   @Get(':id/file')
   file(@Tenant() tenant: TenantContext, @ReportId() id: string, @By() by: Performer) {
     return this.reports.fileUrl(tenant, id, by);

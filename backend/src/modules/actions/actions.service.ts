@@ -314,6 +314,7 @@ export class ActionsService {
         fromStatus: action.status,
         toStatus: 'awaiting_verification',
       });
+      await this.notifier.notifyVerificationRequested(tx, tenant.orgId, id, actor.id, action.reference, action.title);
       return { verb: 'update', summary: `${action.reference} completed ${completionLabel[input.method]} and sent for verification` };
     });
   }

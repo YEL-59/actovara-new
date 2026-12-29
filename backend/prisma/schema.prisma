@@ -798,6 +798,23 @@ enum ContactStatus {
   @@map("contact_status")
 }
 
+/// In-app notifications for one user (an action assigned to them, a verification to review).
+/// Read state is per row. Queries always filter by user; row-level security limits rows to the organisation.
+model InboxNotification {
+  id        String    @id @default(uuid()) @db.Uuid
+  orgId     String    @map("org_id") @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  kind      String    @db.VarChar(40)
+  title     String    @db.VarChar(200)
+  body      String    @default("") @db.VarChar(500)
+  link      String?   @db.VarChar(300)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  readAt    DateTime? @map("read_at") @db.Timestamptz(3)
+
+  @@index([orgId, userId, readAt])
+  @@map("inbox_notifications")
+}
+
 /// Messages sent from the public Contact form. Read and answered by the platform admin.
 model ContactMessage {
   id          String        @id @default(uuid()) @db.Uuid

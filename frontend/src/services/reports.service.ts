@@ -117,6 +117,26 @@ export const reportsService = {
   },
 
   /** Short-lived signed link to the report PDF (mock: downloadable HTML snapshot + audit entry). */
+  /** Portfolio summary PDF of every active property. Returns a signed download link like a report. */
+  portfolio() {
+    if (!USE_MOCKS) return http.post<SignedFileUrl>('/reports/portfolio', {});
+    return mockCall<SignedFileUrl>(() =>
+      mockStore.mutate((db) => {
+        requirePermission('report.generate');
+        const rows = db.properties
+          .filter((p) => p.status === 'active')
+          .map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.reference)}</td><td>${esc(p.type.replace(/_/g, ' '))}</td></tr>`)
+          .join('');
+        const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Portfolio summary</title></head><body><h1>Portfolio compliance summary</h1><table border="1" cellpadding="6"><thead><tr><th>Property</th><th>Reference</th><th>Type</th></tr></thead><tbody>${rows || '<tr><td colspan="3">No active properties</td></tr>'}</tbody></table><p>Demo summary. Production exports a server-rendered PDF.</p></body></html>`;
+        const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+        window.setTimeout(() => URL.revokeObjectURL(url), SIGNED_URL_TTL_MS);
+        return {
+          data: { url, expiresAt: new Date(Date.now() + SIGNED_URL_TTL_MS).toISOString(), fileName: 'portfolio-summary.html', mimeType: 'text/html' },
+        };
+      }),
+    );
+  },
+
   fileUrl(id: string) {
     if (!USE_MOCKS) return http.get<SignedFileUrl>(`/reports/${id}/file`);
     return mockCall<SignedFileUrl>(() =>

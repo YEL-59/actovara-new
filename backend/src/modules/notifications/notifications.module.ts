@@ -13,6 +13,7 @@ import { Public } from '../auth/public.decorator';
 import { RateLimit } from '../auth/rate-limit';
 import { ORG_ADMIN, ORG_USERS, Roles, Tenant } from '../auth/roles';
 import { optional } from '../organisations/settings.dto';
+import { InboxController, InboxService } from './inbox';
 import { Notifier } from './notifier';
 import { NotificationsService } from './notifications.service';
 import { ReminderService } from './reminder.service';
@@ -83,8 +84,8 @@ export class UnsubscribeController {
 
 @Module({
   imports: [AuthModule],
-  controllers: [NotificationsController, UnsubscribeController],
-  providers: [NotificationsService, Notifier, ReminderService],
+  controllers: [NotificationsController, UnsubscribeController, InboxController],
+  providers: [NotificationsService, Notifier, ReminderService, InboxService],
   exports: [Notifier, ReminderService],
 })
 export class NotificationsModule {}

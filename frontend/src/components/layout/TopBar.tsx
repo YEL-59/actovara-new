@@ -9,6 +9,7 @@ import { authService } from '@/services/auth.service';
 import { USE_MOCKS } from '@/services/config';
 import type { Role } from '@/types/domain';
 import { Logo } from './Logo';
+import { NotificationBell } from './NotificationBell';
 import { homeFor, rolesForPath } from './nav';
 
 const ROLE_OPTIONS: Role[] = ['org_admin', 'manager', 'platform_admin'];
@@ -61,6 +62,7 @@ export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
         </p>
 
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          {role !== 'platform_admin' && <NotificationBell />}
           {process.env.NEXT_PUBLIC_USE_MOCKS !== 'false' && (
             <label className="flex items-center gap-2">
               <span className="hidden text-meta font-medium text-ink-muted md:inline">Demo role</span>
