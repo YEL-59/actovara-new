@@ -29,6 +29,11 @@ const nextConfig = {
     ];
   },
 
+  async rewrites() {
+    // Health check on the public domain, forwarded to the API on the same server.
+    return [{ source: '/api/health', destination: 'http://127.0.0.1:5000/api/health' }];
+  },
+
   async headers() {
     // Staging: keep every page out of search indexes (set SITE_NOINDEX=true for staging builds only).
     const noindex = process.env.SITE_NOINDEX === 'true' ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }] : [];
