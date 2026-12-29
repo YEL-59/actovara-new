@@ -3,9 +3,9 @@
 import { useState } from 'react';
 import { CheckCircle2, Mail, MapPin, Phone, Building2 } from 'lucide-react';
 import { Alert, Button, Card, Input, Select, Textarea } from '@/components/ui';
-import { usePublicSite } from '@/lib/hooks/usePublicSite';
+import { usePublicSiteState } from '@/lib/hooks/usePublicSite';
 import { DEFAULT_CONTACT_TOPICS, DEFAULT_LEGAL_PAGES } from '@/lib/site-content';
-import { bodyBlocks, LegalShell } from './LegalPage';
+import { bodyBlocks, LegalLoading, LegalShell } from './LegalPage';
 import { contactService, isApiError } from '@/services';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -28,7 +28,7 @@ function validate(v: Values): Errors {
 
 /** The Contact page: company details from the website content, and a form that sends the message to support. */
 export function ContactPageView() {
-  const { site, legalPages } = usePublicSite();
+  const { site, legalPages, ready } = usePublicSiteState();
   const page = legalPages.find((p) => p.slug === 'contact') ?? DEFAULT_LEGAL_PAGES.contact;
   const intro = bodyBlocks(page.body);
   const topics = site.contactTopics?.length ? site.contactTopics : DEFAULT_CONTACT_TOPICS;
@@ -88,6 +88,8 @@ export function ContactPageView() {
     setStatus('idle');
     setServerError('');
   }
+
+  if (!ready) return <LegalLoading />;
 
   return (
     <LegalShell site={site} title={page.title} activeSlug="contact">

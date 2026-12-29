@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { BarChart3, CalendarClock, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { Logo } from '@/components/layout/Logo';
-import { usePublicSite } from '@/lib/hooks/usePublicSite';
+import { usePublicSiteState } from '@/lib/hooks/usePublicSite';
 
 /**
  * Splits CMS headline text on *asterisks* so a phrase can be highlighted in orange,
@@ -28,7 +28,7 @@ const HIGHLIGHT_ICONS = [BarChart3, CalendarClock, CheckCircle2];
  * The orange swoosh, glow and illustration are design artwork, not CMS content.
  */
 export function AuthAside() {
-  const { site } = usePublicSite();
+  const { site, ready } = usePublicSiteState();
   const logo = site.logoUrl ? (
     // The logo comes from the platform admin's upload, so a plain img is used.
     // eslint-disable-next-line @next/next/no-img-element
@@ -68,7 +68,8 @@ export function AuthAside() {
         </span>
       </div>
 
-      <div className="relative hidden lg:my-auto lg:block lg:py-8">
+      {/* The text waits for the saved content, so default wording never flashes before the admin's text. */}
+      <div className={`relative hidden lg:my-auto lg:block lg:py-8 ${ready ? '' : 'invisible'}`}>
         <p className="max-w-[30rem] text-[2.6rem] font-bold leading-[1.12] tracking-tight text-white">{renderHeadline(site.authHeadline)}</p>
         <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-[#b6c7e6]">{site.authIntro}</p>
 

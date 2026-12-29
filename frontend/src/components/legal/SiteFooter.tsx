@@ -1,11 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { usePublicSite } from '@/lib/hooks/usePublicSite';
+import { usePublicSiteState } from '@/lib/hooks/usePublicSite';
 
 /** Footer built from the website content: company details, contact and legal links. Empty fields are left out. */
 export function SiteFooter() {
-  const { site } = usePublicSite();
+  const { site, ready } = usePublicSiteState();
+  // Company details are not shown until the saved content has loaded, so no sample details flash on screen.
+  if (!ready) return null;
   const lines = [site.companyName, site.registeredAddress, site.phone, site.supportEmail].filter(Boolean);
 
   return (

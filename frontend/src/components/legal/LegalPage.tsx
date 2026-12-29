@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, ShieldCheck } from 'lucide-react';
 import { Logo } from '@/components/layout/Logo';
-import { Alert } from '@/components/ui';
-import { paragraphs, usePublicSite } from '@/lib/hooks/usePublicSite';
+import { Alert, LoadingRegion, Skeleton } from '@/components/ui';
+import { paragraphs, usePublicSiteState } from '@/lib/hooks/usePublicSite';
 import { DEFAULT_LEGAL_PAGES, LegalSlug, SAMPLE_NOTE, SiteContent } from '@/lib/site-content';
 import { SiteFooter } from './SiteFooter';
 
@@ -128,8 +128,28 @@ export function LegalShell({
 }
 
 /** A legal or support page, filled from the website content. Falls back to the defaults until the CMS has data. */
+/** Shown while the saved page content loads, so the sample wording never flashes on screen. */
+export function LegalLoading() {
+  return (
+    <div className="flex min-h-screen flex-col bg-[#eef4fd]">
+      <div className="h-72 bg-[#031839]" />
+      <div className="mx-auto -mt-16 w-full max-w-7xl px-4 sm:px-6">
+        <LoadingRegion label="Loading page">
+          <div className="space-y-4 rounded-2xl border border-white bg-white p-8 shadow-[0_24px_60px_-24px_rgba(15,34,61,0.35)]">
+            <Skeleton className="h-8 w-1/3" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-5/6" />
+            <Skeleton className="h-4 w-2/3" />
+          </div>
+        </LoadingRegion>
+      </div>
+    </div>
+  );
+}
+
 export function LegalPageView({ slug }: { slug: LegalSlug }) {
-  const { site, legalPages } = usePublicSite();
+  const { site, legalPages, ready } = usePublicSiteState();
+  if (!ready) return <LegalLoading />;
   const page = legalPages.find((p) => p.slug === slug) ?? DEFAULT_LEGAL_PAGES[slug];
   // Sample wording is flagged until the approved text replaces it.
   const isSample = page.body.includes(SAMPLE_NOTE);
