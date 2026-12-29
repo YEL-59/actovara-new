@@ -26,3 +26,5 @@ export { authService } from './auth.service';
 export { siteContentService } from './site-content.service';
 export type { SiteContentInput, AdminSiteData } from './site-content.service';
 export type { AuthPayload, LoginInput, TokenCheck, TokenStatus } from './auth.service';
+export { contactService } from './contact.service';
+export type { ContactInput, ContactMessage, ContactInbox, ContactStatus } from './contact.service';

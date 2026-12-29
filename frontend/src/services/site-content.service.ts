@@ -19,6 +19,7 @@ export interface SiteContentInput {
   authIntro?: string;
   authHighlights?: string[];
   authFooterLine?: string;
+  contactTopics?: string[];
 }
 
 export interface AdminSiteData extends PublicSiteData {

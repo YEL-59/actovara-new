@@ -222,6 +222,7 @@ enum AuditEntity {
   compliance_type
   session
   site_content
+  contact_message
 
   @@map("audit_entity")
 }
@@ -783,10 +784,35 @@ model SiteSettings {
   authIntro         String   @map("auth_intro") @db.VarChar(400)
   authHighlights    String[] @map("auth_highlights")
   authFooterLine    String   @map("auth_footer_line") @db.VarChar(300)
+  contactTopics     String[] @map("contact_topics")
   updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
   updatedById       String?  @map("updated_by_id") @db.Uuid
 
   @@map("site_settings")
+}
+
+enum ContactStatus {
+  open
+  closed
+
+  @@map("contact_status")
+}
+
+/// Messages sent from the public Contact form. Read and answered by the platform admin.
+model ContactMessage {
+  id          String        @id @default(uuid()) @db.Uuid
+  name        String        @db.VarChar(100)
+  email       String        @db.VarChar(254)
+  company     String        @default("") @db.VarChar(150)
+  topic       String        @db.VarChar(120)
+  message     String        @db.VarChar(2000)
+  status      ContactStatus @default(open)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  handledAt   DateTime?     @map("handled_at") @db.Timestamptz(3)
+  handledById String?       @map("handled_by_id") @db.Uuid
+
+  @@index([status, createdAt])
+  @@map("contact_messages")
 }
 
 /// Legal and support pages, edited by the platform admin. Body is plain text; blank lines separate paragraphs.

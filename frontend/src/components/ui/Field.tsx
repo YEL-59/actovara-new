@@ -185,15 +185,18 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(functi
   const id = idProp ?? auto;
   return (
     <div className={cn('flex items-start gap-3', className)}>
-      <input
-        ref={ref}
-        id={id}
-        type="checkbox"
-        className="focus-ring mt-0.5 h-[18px] w-[18px] shrink-0 cursor-pointer rounded border-line accent-brand-600 disabled:cursor-not-allowed"
-        aria-describedby={description ? `${id}-desc` : undefined}
-        {...props}
-      />
-      <div className="flex flex-col">
+      {/* The box sits in a 44px row so it lines up with the label text, not above it. */}
+      <div className="flex min-h-[44px] shrink-0 items-center">
+        <input
+          ref={ref}
+          id={id}
+          type="checkbox"
+          className="focus-ring h-[18px] w-[18px] cursor-pointer rounded border-line accent-brand-600 disabled:cursor-not-allowed"
+          aria-describedby={description ? `${id}-desc` : undefined}
+          {...props}
+        />
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col">
         <label htmlFor={id} className="inline-flex min-h-[44px] cursor-pointer items-center text-[15px] font-medium text-ink">
           {label}
         </label>

@@ -11,7 +11,7 @@ const PLATFORM: DbContext = { scope: 'platform' };
 /** Fields that appear in the audit log. The logo bytes are never logged. */
 const AUDITED_SITE_FIELDS = [
   'companyName', 'registeredAddress', 'supportEmail', 'phone', 'footerText',
-  'authBadge', 'authHeadline', 'authIntro', 'authHighlights', 'authFooterLine',
+  'authBadge', 'authHeadline', 'authIntro', 'authHighlights', 'authFooterLine', 'contactTopics',
 ] as const;
 
 type SiteFields = Pick<SiteSettings, (typeof AUDITED_SITE_FIELDS)[number]>;
@@ -28,6 +28,7 @@ function pickSite(row: SiteSettings): SiteFields {
     authIntro: row.authIntro,
     authHighlights: row.authHighlights,
     authFooterLine: row.authFooterLine,
+    contactTopics: row.contactTopics,
   };
 }
 
@@ -45,6 +46,7 @@ export function siteView(row: SiteSettings) {
     authIntro: row.authIntro,
     authHighlights: row.authHighlights,
     authFooterLine: row.authFooterLine,
+    contactTopics: row.contactTopics,
     updatedAt: row.updatedAt,
   };
 }

@@ -1,4 +1,4 @@
-import { ArrayMaxSize, IsArray, IsEmail, IsNotEmpty, IsString, MaxLength, ValidateIf } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsEmail, IsNotEmpty, IsString, MaxLength, ValidateIf } from 'class-validator';
 import { Transform } from 'class-transformer';
 import { optional, trim } from '../organisations/settings.dto';
 
@@ -33,6 +33,9 @@ export class UpdateSiteDto {
 
   @optional() @Transform(trim) @IsString() @MaxLength(300)
   authFooterLine?: string;
+
+  @optional() @IsArray() @ArrayMinSize(1, { message: 'Add at least one topic.' }) @ArrayMaxSize(10, { message: 'Use up to ten topics.' }) @IsString({ each: true }) @MaxLength(120, { each: true })
+  contactTopics?: string[];
 }
 
 export class UpdateLegalPageDto {

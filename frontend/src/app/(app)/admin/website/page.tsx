@@ -1,13 +1,14 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { Alert, Button, Card, Input, LoadingRegion, Skeleton, Textarea, useToast } from '@/components/ui';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { AdminSiteData, SiteContentInput, siteContentService } from '@/services';
 import { errorMessage } from '@/services/errors';
 import { LEGAL_SLUGS, LegalPageContent, LegalSlug } from '@/lib/site-content';
 
-type Form = Required<Omit<SiteContentInput, 'authHighlights'>> & { authHighlights: string[] };
+type Form = Required<Omit<SiteContentInput, 'authHighlights' | 'contactTopics'>> & { authHighlights: string[]; contactTopicsText: string };
 
 function toForm(site: AdminSiteData['site']): Form {
   return {
@@ -21,6 +22,7 @@ function toForm(site: AdminSiteData['site']): Form {
     authIntro: site.authIntro,
     authHighlights: [...site.authHighlights, '', '', ''].slice(0, 3),
     authFooterLine: site.authFooterLine,
+    contactTopicsText: site.contactTopics.join('\n'),
   };
 }
 
@@ -82,8 +84,10 @@ export default function WebsiteContentPage() {
     if (!form) return;
     setSaving(true);
     try {
+      const { contactTopicsText, ...rest } = form;
       const highlights = form.authHighlights.map((h) => h.trim()).filter(Boolean);
-      await siteContentService.updateSite({ ...form, authHighlights: highlights });
+      const topics = contactTopicsText.split('\n').map((t) => t.trim()).filter(Boolean);
+      await siteContentService.updateSite({ ...rest, authHighlights: highlights, contactTopics: topics });
       toast({ tone: 'success', title: 'Website content saved' });
       await load();
     } catch (err) {
@@ -143,7 +147,7 @@ export default function WebsiteContentPage() {
         <Card padding="md" className="space-y-4">
           <h2 className="text-lg font-semibold text-ink">Sign-in panel</h2>
           <Input label="Badge" value={form.authBadge} onChange={(e) => set('authBadge', e.target.value)} maxLength={120} />
-          <Input label="Headline" value={form.authHeadline} onChange={(e) => set('authHeadline', e.target.value)} maxLength={200} />
+          <Input label="Headline" value={form.authHeadline} onChange={(e) => set('authHeadline', e.target.value)} maxLength={200} hint="Put *asterisks* around the words to show them in orange, e.g. Stay ahead of every *statutory duty*." />
           <Textarea label="Intro" value={form.authIntro} onChange={(e) => set('authIntro', e.target.value)} maxLength={400} rows={3} />
           <div className="space-y-3">
             <p className="text-sm font-medium text-ink">Highlights (up to three)</p>
@@ -154,8 +158,27 @@ export default function WebsiteContentPage() {
           <Input label="Bottom line" value={form.authFooterLine} onChange={(e) => set('authFooterLine', e.target.value)} maxLength={300} />
         </Card>
 
+        <Card padding="md" className="space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold text-ink">Contact form</h2>
+              <p className="mt-1 text-sm text-ink-muted">The topics visitors can choose from. Their messages appear in the contact inbox.</p>
+            </div>
+            <Link href="/admin/contact-messages" className="focus-ring inline-flex min-h-[40px] items-center rounded-lg border border-line bg-surface px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50">
+              Open contact inbox
+            </Link>
+          </div>
+          <Textarea
+            label="Topics"
+            value={form.contactTopicsText}
+            onChange={(e) => set('contactTopicsText', e.target.value)}
+            rows={6}
+            hint="One topic per line, up to ten. Each line can be up to 120 characters."
+          />
+        </Card>
+
         <div className="flex justify-end">
-          <Button type="submit" isLoading={saving}>Save company and sign-in details</Button>
+          <Button type="submit" isLoading={saving}>Save company, sign-in and contact details</Button>
         </div>
       </form>
 
@@ -197,7 +220,7 @@ export default function WebsiteContentPage() {
               value={page.body}
               maxLength={20000}
               rows={10}
-              hint="Plain text. Leave a blank line between paragraphs. Use [square brackets] for details still to confirm."
+              hint="Plain text. Leave a blank line between paragraphs. The sample notice is removed automatically once the text is approved."
               onChange={(e) => setPages((p) => (p ? { ...p, [slug]: { ...page, body: e.target.value } } : p))}
             />
             <div className="flex justify-end">
