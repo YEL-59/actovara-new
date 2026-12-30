@@ -55,7 +55,7 @@
     "dotenv": "^18.0.10",
     "easytemplate-root": "file:..",
     "nestjs-pino": "^4.6.1",
-    "nodemailer": "^7.0.13",
+    "nodemailer": "^10.1.4",
     "pdfkit": "0.19.1",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
